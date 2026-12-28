@@ -58,6 +58,13 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+// Restore a project card without replaying the entire scroll through the tunnel.
+export function syncProjectScroll() {
+  state.rawY = state.smoothY = window.scrollY;
+  state.velocity = 0;
+  subscribers.forEach(callback => callback(state));
+}
+
 function ensureMotionEngine() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;

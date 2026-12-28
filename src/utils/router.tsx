@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+import { syncProjectScroll } from '../components/MotionPrimitives';
 import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
 
 export type AppRoute =
@@ -74,34 +76,73 @@ export function RouterProvider({ children }: RouterProviderProps) {
 
   const [route, setRoute] = useState<AppRoute>(() => parseRoute(pathname));
 
-  useEffect(() => {
-    const handlePopState = () => {
-      const current = window.location.pathname;
-      setPathname(current);
-      setRoute(parseRoute(current));
-      window.scrollTo({ top: 0, behavior: 'instant' });
+  // Scope the shared element to the visible card (mobile and desktop coexist).
+  const move = useCallback((path:string, y:number, slug?:string) => {
+    const art = () => Array.from(document.querySelectorAll<HTMLElement>('[data-art]')).find(el=>{
+      if (el.dataset.art!==slug) return false;
+      const r=el.getBoundingClientRect();
+      return r.width>0 && r.bottom>0 && r.top<innerHeight;
+    });
+    const commit = () => {
+      flushSync(()=>{setPathname(path);setRoute(parseRoute(path))});
+      window.scrollTo({top:y,behavior:'instant'});
+      syncProjectScroll();
     };
+    const source=slug && art();
+    if(!source || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches){
+      commit();
+      return;
+    }
+    source.style.viewTransitionName='project-cover';
+    const transition=document.startViewTransition(()=>{
+      source.style.viewTransitionName='';
+      commit();
+      const target=art();
+      if(target) target.style.viewTransitionName='project-cover';
+      const heading=document.querySelector<HTMLElement>('.pf-heading h1');
+      (heading || target?.closest('button'))?.focus({preventScroll:true});
+    });
+    transition.finished.finally(()=>{
+      document.querySelectorAll<HTMLElement>('[data-art]').forEach(el=>el.style.viewTransitionName='');
+    });
+  },[]);
 
+  useEffect(() => {
+    const previous=history.scrollRestoration;
+    history.scrollRestoration='manual';
+    const handlePopState = () => {
+      const entry=history.state || {};
+      const path=window.location.pathname;
+      const target=parseRoute(path);
+      const slug=target.type==='project-case-study'?target.slug:entry.card;
+      move(path,entry.cardY ?? 0,slug);
+    };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+    return () => {
+      history.scrollRestoration=previous;
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [move]);
 
   const navigate = useCallback((path: string, options?: { replace?: boolean; scroll?: boolean }) => {
     if (typeof window === 'undefined') return;
-
-    if (options?.replace) {
-      window.history.replaceState({}, '', path);
-    } else {
-      window.history.pushState({}, '', path);
+    const target=parseRoute(path);
+    if(target.type==='project-case-study'){
+      if(!options?.replace){
+        history.replaceState({...history.state,cardY:window.scrollY,card:target.slug},'');
+        history.pushState({portfolioOrigin:location.pathname},'',path);
+      } else {
+        history.replaceState({portfolioOrigin:history.state?.portfolioOrigin},'',path);
+      }
+      move(path,0,target.slug);
+      return;
     }
-
+    if(options?.replace)history.replaceState({},'',path);
+    else history.pushState({},'',path);
     setPathname(path);
-    setRoute(parseRoute(path));
-
-    if (options?.scroll !== false) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-  }, []);
+    setRoute(target);
+    if(options?.scroll!==false) window.scrollTo({top:0,behavior:'instant'});
+  },[move]);
 
   return (
     <RouterContext.Provider value={{ route, pathname, navigate }}>

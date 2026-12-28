@@ -1,3 +1,4 @@
+import { ProjectArt } from './ProjectArt';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   MagneticCta,
@@ -61,8 +62,8 @@ const CLIENT_LOGOS = [
   { name: 'CAP Investment Solutions', logo: '/portfolio/logos/cap-white.png', sector: 'FinTech & Conseil · Dubaï / Casa', projectId: 'cap-investment' },
   { name: 'Gueliz Properties', logo: '/portfolio/logos/gueliz-white.png', sector: 'Immobilier de Luxe · Marrakech', projectId: 'gueliz-properties' },
   { name: 'Cabinet Imtiaz Taamine', logo: '/portfolio/logos/imtiaz-white.png', sector: 'Courtage & Assurance · Maroc', projectId: 'imtiaz-taamine' },
-  { name: 'Axeon Media', logo: '/portfolio/logos/axeon-white.png', sector: 'Média & Événementiel · Maroc', projectId: 'axeon-media' },
-  { name: 'CAP\'ASSUR', logo: '/portfolio/logos/capassur-white.png', sector: 'Assurances & Patrimoine · Maroc', projectId: 'capassur' },
+  { name: 'Axeon Media', logo: '/portfolio/logos/axeon-white.png', sector: 'Visualisation 3D · Maroc', projectId: 'axeon-media' },
+  { name: 'CAP\'ASSUR', logo: '/portfolio/logos/capassur-white.png', sector: 'Assurances & Patrimoine · Maroc', projectId: 'cap-assur' },
 ];
 
 const EXPERTISES = [
@@ -423,10 +424,10 @@ export function SaliDigiCom({
             setPrismDashOffset(nextDash);
           }
 
-          // Camera Z travel through all 5 architectural plates (-150 -> +3850)
+          // Keep the last card in view before revealing the index.
           const spacingZ = 750;
-          const cameraZ = -150 + gp * 3950;
-          const allPassed = gp >= 0.76;
+          const cameraZ = -150 + gp * ((PORTFOLIO_PROJECTS.length - 1) * spacingZ + 950);
+          const allPassed = cameraZ >= (PORTFOLIO_PROJECTS.length - 1) * spacingZ + 250;
           if (allPassed !== isAllProjectsPassedRef.current) {
             isAllProjectsPassedRef.current = allPassed;
             setIsAllProjectsPassed(allPassed);
@@ -463,10 +464,11 @@ export function SaliDigiCom({
             }
 
             const isHovered = hoveredPoleRef.current === idx;
-            const hoverScale = isHovered ? 0.96 : 1.0;
+            const hoverScale = isHovered ? 1.02 : 1.0;
             const sideYaw = sideSign * -4.5;
 
             plateEl.style.opacity = alpha.toFixed(3);
+            plateEl.tabIndex = alpha > 0.32 ? 0 : -1;
             plateEl.style.pointerEvents = alpha > 0.32 ? 'auto' : 'none';
             plateEl.style.zIndex = String(20 + idx * 2 + (isHovered ? 10 : 0));
             plateEl.style.transform = `translate3d(calc(-50% + ${posX.toFixed(1)}px), calc(-50% + ${posY.toFixed(1)}px), ${relZ.toFixed(1)}px) rotateX(${waveBendX.toFixed(2)}deg) rotateY(${sideYaw.toFixed(2)}deg) scale(${hoverScale})`;
@@ -909,7 +911,7 @@ export function SaliDigiCom({
         {/* Desktop Pinned 3D Z-Corridor (>= 1024px) */}
         <div className="dc-tunnel-sticky relative overflow-hidden">
           {/* Titre du projet actif sur le côté droit (conforme au modèle Digital Cover) */}
-          <div className="absolute right-10 top-1/2 -translate-y-1/2 text-right pointer-events-none z-20 hidden md:block">
+          <div className="pf-hud pointer-events-none">
             <div className="text-[26px] lg:text-[32px] font-extrabold text-white tracking-tight drop-shadow-md">
               {PORTFOLIO_PROJECTS[activePoleIndex]?.title}
             </div>
@@ -975,12 +977,7 @@ export function SaliDigiCom({
                 aria-label={`Étude de cas : ${proj.title}`}
               >
                 <div className="dc-tunnel-single-card">
-                  <img
-                    src={proj.portraitBoard || proj.primaryImage}
-                    alt={proj.title}
-                    loading="eager"
-                    className="w-full h-full object-cover select-none"
-                  />
+                  <ProjectArt project={proj} />
                 </div>
               </button>
             ))}
@@ -1016,10 +1013,10 @@ export function SaliDigiCom({
         {/* Tablet & Mobile Ergonomic Showcase (< 1024px) */}
         <div className="dc-mobile-poles dc-container-inset">
           <div className="mb-10">
-            <SuptitleTag label="Portfolio Réel" />
-            <h2 className="dc-h2">Nos Réalisations Clientes</h2>
+            <SuptitleTag label="Portfolio" />
+            <h2 className="dc-h2">Nos réalisations</h2>
             <p className="text-[15px] text-[#B8C7DA] mt-3 max-w-[42ch]">
-              Découvrez nos productions concrètes pour CAP Investment, Gueliz Properties, Imtiaz Taamine, Axeon et CAP'ASSUR.
+              Sites web, identités visuelles et publications pour les réseaux sociaux.
             </p>
           </div>
 
@@ -1034,13 +1031,8 @@ export function SaliDigiCom({
                 }}
                 className="dc-gallery-plate group text-left rounded-2xl overflow-hidden border border-[#243757] bg-[#131F33]"
               >
-                <div className="relative aspect-[10/14] overflow-hidden">
-                  <img
-                    src={proj.portraitBoard || proj.primaryImage}
-                    alt={proj.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                <div className="relative aspect-[3/4] overflow-hidden">
+                  <ProjectArt project={proj} />
                 </div>
                 <div className="p-5">
                   <span className="text-xs font-bold text-[#1D9878] uppercase tracking-wider">

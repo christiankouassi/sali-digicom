@@ -1,0 +1,120 @@
+.pf-page { --mint:#69dfb7; background:#1c2c46; min-height:100svh; color:white; padding-bottom:64px }
+.pf-wrap,.pf-nav {width:min(88%,1440px);margin:auto}
+.pf-page button {cursor:pointer;text-align:left}
+.pf-page :focus-visible {outline:3px solid var(--mint);outline-offset:6px}
+.pf-nav,.pf-nav button,.pf-meta,.pf-tile strong,.pf-intro,.pf-actions a,.pf-contact,.pf-contact button,.pf-next,.pf-back,.pf-dialog div {display:flex;align-items:center;gap:12px}
+.pf-nav,.pf-tile strong,.pf-intro,.pf-contact,.pf-dialog div {justify-content:space-between}
+.pf-nav {height:88px;font-size:14px;font-weight:600}
+.pf-logo {width:145px;height:43px}
+.pf-nav button:hover,.pf-actions a:hover,.pf-back:hover,.pf-next:hover strong,.pf-tile:hover strong {color:var(--mint)}
+.pf-page h1,.pf-page h2,.pf-next strong {font-weight:700;letter-spacing:-.06em;line-height:1.04;text-wrap:balance}
+.pf-page h1 {font-size:clamp(42px,7.4vw,126px);outline:none}
+.pf-page h1 span,.pf-meta span {color:var(--mint)}
+.pf-index h1 {margin:5vw 0}
+.pf-cards,.pf-images {display:grid;grid-template-columns:repeat(3,1fr);gap:55px 3vw}
+.pf-tile {min-width:0;align-self:start}
+.pf-tile .pf-art,.pf-next .pf-art {aspect-ratio:3/4;border-radius:1.25rem}
+.pf-meta {font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.16em;margin:22px 0 10px;color:#c7d4e5}
+.pf-tile strong {font-size:clamp(18px,1.8vw,32px);line-height:1.2;letter-spacing:-.04em;transition:color .3s}
+.pf-tile svg,.pf-actions svg {flex:none;color:var(--mint)}
+.pf-art {display:block;position:relative;overflow:hidden;width:100%;isolation:isolate;container-type:inline-size}
+.dc-tunnel-single-card .pf-art,.dc-gallery-plate .pf-art,.pf-wide,.pf-frame>.pf-art {height:100%}
+.pf-art img.pf-original {display:block;width:100%;height:100%;object-fit:cover;transition:transform .85s var(--dc-ease)}
+.pf-tile:hover .pf-original,.pf-next:hover .pf-original {transform:scale(1.055)}
+.pf-wall {display:grid;grid-template-columns:repeat(3,1fr);gap:1.45cqw;position:absolute;top:50%;left:50%;width:138%;transform:translate(-50%,-50%) rotate(-11deg);transition:scale .7s var(--dc-ease);transform-origin:0 0}
+.pf-art .pf-wall img,.dc-tunnel-plate:hover .pf-art .pf-wall img {width:100%;height:auto;aspect-ratio:1.72;object-fit:cover;object-position:top;border-radius:.82cqw;box-shadow:0 1.2cqw 2.5cqw #07132055;transform:none}
+.pf-sites .pf-wall img:nth-child(3n+1) {translate:0 20%}
+.pf-sites .pf-wall img:nth-child(3n) {translate:0 -22%}
+.pf-posters .pf-wall {grid-template-columns:repeat(5,1fr);width:127%;top:51%}
+.pf-posters .pf-wall img,.dc-tunnel-plate:hover .pf-posters .pf-wall img {aspect-ratio:3/4}
+.pf-posters .pf-wall img:is(:nth-child(5n + 2), :nth-child(5n + 4)) {translate:0 -18%}
+.pf-posters .pf-wall img:is(:nth-child(5n + 1), :nth-child(5n + 3), :nth-child(5n + 5)) {translate:0 29%}
+.pf-art[data-art="sali-commodities"] .pf-wall img,.pf-art[data-art="gueliz-properties"] .pf-wall img {aspect-ratio:2.18;object-position:top left}
+.pf-art[data-art="sali-commodities"]:not(.pf-wide) .pf-wall {width:300%;gap:3cqw}
+.pf-art[data-art="sali-commodities"]:not(.pf-wide) .pf-wall img {aspect-ratio:1.8}
+.pf-wide[data-art="sali-commodities"] .pf-wall,.pf-wide[data-art="gueliz-properties"] .pf-wall {width:154%}
+.pf-posters[data-art="cap-assur"] .pf-wall img {box-shadow:0 .7cqw 2cqw #02143355}
+.pf-art:not(.pf-wide) .pf-wall {width:241%;gap:3cqw}
+.pf-art:not(.pf-wide) .pf-wall img {aspect-ratio:1.86;border-radius:2cqw}
+.pf-art:not(.pf-wide)::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#061a353d,transparent 45%);pointer-events:none}
+.pf-hero {height:clamp(380px,43vw,76svh);position:relative;isolation:isolate}
+.pf-wide::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1c2c46 0%,rgba(20,34,55,.87) 13%,rgba(18,32,54,.1) 63%,transparent)}
+.pf-heading {position:absolute;inset:auto 0 4%;pointer-events:none}
+.pf-heading .pf-meta {color:white;text-shadow:0 2px 6px #000;letter-spacing:.2em}
+.pf-intro {padding-block:3.6vw 6vw;align-items:flex-start}
+.pf-intro p {font-size:clamp(18px,1.6vw,28px);line-height:1.55;letter-spacing:-.018em;color:#d4dfec;max-width:46ch}
+.pf-actions {flex:none;display:grid;gap:14px;font-weight:600;font-size:14px}
+.pf-actions a {padding:0 0 9px;border-bottom:1px solid #ffffff38;justify-content:space-between}
+.pf-images {grid-template-columns:repeat(6,minmax(0,1fr));gap:3vw 2vw;scroll-margin:35px}
+.pf-img {grid-column:span 3;align-self:start}
+.pf-img span {position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#14233a;aspect-ratio:1.55}
+.pf-img img {width:100%;height:100%;object-fit:contain}
+.pf-img svg {position:absolute;bottom:12px;right:12px;color:white;background:#101e32c9;padding:8px;box-sizing:content-box;border-radius:50%}
+.pf-img:hover svg {background:#167e64}
+.pf-img small {display:block;margin-top:12px;color:#ccd7e7;font-size:14px}
+.pf-poster {grid-column:span 2}
+.pf-poster span {aspect-ratio:3/4}
+.pf-img:last-child:nth-child(odd):not(.pf-poster) {grid-column:span 6}
+.pf-img:last-child:nth-child(odd):not(.pf-poster) span {aspect-ratio:2.18}
+.pf-contact,.pf-next {margin-top:6vw;border-top:1px solid #ffffff36;padding-top:5vw}
+.pf-contact h2,.pf-next strong {font-size:clamp(30px,4vw,64px);display:block}
+.pf-contact button {border-radius:99px;background:#18775e;padding:15px 23px;font-weight:600}
+.pf-contact button:hover {background:#11634e}
+.pf-next {width:100%;gap:4vw}
+.pf-next .pf-art {width:clamp(80px,12vw,195px);flex:none}
+.pf-next svg {margin-left:auto;flex:none}
+.pf-back {margin-top:46px}
+.pf-dialog {position:fixed;inset:0;margin:auto;background:transparent;color:white;max-width:96vw;max-height:96svh}
+.pf-dialog::backdrop {background:#061225f7}
+.pf-dialog img {width:auto;max-width:92vw;max-height:77svh;margin:auto;object-fit:contain}
+.pf-dialog div {font-size:14px;padding-top:14px}
+.pf-dialog button {padding:12px;background:#213755;border-radius:100%}
+.pf-close {position:fixed;right:16px;top:16px}
+.pf-hud {position:absolute;left:50%;top:9%;width:95%;transform:translateX(-50%);text-align:center;z-index:25;text-shadow:0 3px 14px #111d32}
+@media(max-width:960px) {
+  .pf-cards {grid-template-columns:repeat(2,1fr)}
+  .pf-intro {flex-direction:column;gap:26px;padding-block:24px 46px}
+  .pf-actions {display:flex;flex-wrap:wrap;gap:20px}
+  .pf-hero {height:58vw;min-height:300px}
+  .pf-wide.pf-sites[data-art] .pf-wall {width:179%}
+  .pf-posters .pf-wall {width:156%}
+}
+@media(max-width:620px) {
+  .pf-nav {height:72px;font-size:12px;gap:5px}
+  .pf-logo {width:104px;height:32px}
+  .pf-nav button {gap:6px}
+  .pf-cards,.dc-mobile-poles .dc-gallery-grid {grid-template-columns:1fr;gap:36px}
+  .pf-index h1 {margin-block:34px}
+  #poles.dc-tunnel-section {padding-top:104px}
+  .pf-actions {font-size:13px}
+  .pf-index .pf-art {max-height:65svh}
+  .pf-heading h1 {font-size:clamp(34px,10vw,60px)}
+  .pf-meta {font-size:10px;letter-spacing:.12em}
+  .pf-hero {min-height:0;height:72vw}
+  .pf-wide.pf-sites[data-art] .pf-wall {width:218%;gap:2.8cqw}
+  .pf-posters .pf-wall {width:174%}
+  .pf-intro p {font-size:17px}
+  .pf-images {gap:28px}
+  .pf-img {grid-column:span 6}
+  .pf-mobile span {aspect-ratio:1/1.25}
+  .pf-contact {align-items:flex-start;flex-direction:column;gap:20px}
+  .pf-contact,.pf-next {margin-top:40px;padding-top:38px}
+  .pf-next strong {font-size:23px}
+  .pf-next .pf-meta {margin-top:0}
+}
+@media(prefers-reduced-motion:reduce) {
+  #poles.dc-tunnel-section {height:auto;padding-block:80px}
+  #poles .dc-tunnel-sticky {display:none}
+  #poles .dc-mobile-poles {display:block}
+  .pf-art img {transition:none!important}
+}
+::view-transition-group(project-cover) {animation-duration:.78s;animation-timing-function:cubic-bezier(.22,.75,.2,1);z-index:5}
+::view-transition-image-pair(project-cover) {isolation:isolate;overflow:hidden;animation:pf-shape .78s both}
+::view-transition-old(project-cover),::view-transition-new(project-cover) {height:100%;width:100%;object-fit:cover;mix-blend-mode:normal}
+::view-transition-old(project-cover) {animation:pf-out .59s both}
+::view-transition-new(project-cover) {animation:pf-in .56s .075s both}
+::view-transition-old(root) {animation:pf-out .32s both}
+::view-transition-new(root) {animation:pf-in .52s both}
+@keyframes pf-out {to {opacity:0}}
+@keyframes pf-in {from {opacity:0}}
+@keyframes pf-shape {from {border-radius:20px} to {border-radius:0}}

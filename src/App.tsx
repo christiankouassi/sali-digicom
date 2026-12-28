@@ -159,11 +159,9 @@ function AppContent() {
   const handleOpenProject = useCallback(
     (proj: { slug: string }) => {
       setIsMenuOpen(false);
-      runWithCurtain(() => {
-        navigate(`/projet/${proj.slug}`);
-      });
+      navigate(`/projet/${proj.slug}`);
     },
-    [navigate, runWithCurtain]
+    [navigate]
   );
 
   const handleNavigateWithCurtain = useCallback(
@@ -181,7 +179,6 @@ function AppContent() {
     return (
       <div className="min-h-screen bg-[#1C2C46]">
         <CurvedCurtainTransition transitionId={curtainId} onMidpoint={handleCurtainMidpoint} />
-        <WebGLPrism menuOpen={isMenuOpen} isReady={true} />
         <ProjectsGalleryPage onOpenProject={handleOpenProject} onNavigateWithCurtain={handleNavigateWithCurtain} />
       </div>
     );

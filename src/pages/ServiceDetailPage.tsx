@@ -1,3 +1,4 @@
+import { ProjectArt } from '../components/ProjectArt';
 import React, { useEffect } from 'react';
 import { useRouter } from '../utils/router';
 import { SERVICES_CATALOG } from '../data/servicesData';
@@ -40,7 +41,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ slug, onNa
 
   // Related projects
   const relatedProjects = PORTFOLIO_PROJECTS.filter((p) =>
-    service.relatedProjectIds.includes(p.id)
+    service.relatedProjectIds.includes(p.id) || service.relatedProjectIds.includes(p.slug)
   );
 
   return (
@@ -282,15 +283,11 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ slug, onNa
               <button
                 key={p.id}
                 type="button"
-                onClick={() => handleNav(`/projet/${p.slug}`)}
+                onClick={() => navigate(`/projet/${p.slug}`)}
                 className="group text-left bg-transparent border-0 p-0 cursor-pointer block"
               >
-                <div className="rounded-2xl overflow-hidden border border-[#243757] bg-[#131F33] aspect-[3/4] max-w-[340px] mx-auto shadow-xl group-hover:border-[#1D9878] transition-all duration-500">
-                  <img
-                    src={p.portraitBoard || p.primaryImage}
-                    alt={p.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 select-none"
-                  />
+                <div className="pf-frame rounded-2xl overflow-hidden border border-[#243757] bg-[#131F33] aspect-[3/4] max-w-[340px] mx-auto shadow-xl group-hover:border-[#1D9878] transition-all duration-500">
+                  <ProjectArt project={p} />
                 </div>
                 <div className="mt-4 max-w-[340px] mx-auto">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D9878] block">

@@ -78,7 +78,7 @@ export const SERVICES_CATALOG: Record<string, ServiceDetail> = {
       'Formation et documentation technique d’utilisation'
     ],
     heroImage: '/portfolio/websites/cap-hero-desktop.jpg',
-    relatedProjectIds: ['cap-investment-solutions', 'gueliz-properties', 'imtiaz-taamine']
+    relatedProjectIds: ['cap-investment-solutions', 'gueliz-properties', 'imtiaz-taamine', 'sali-commodities']
   },
 
   'branding': {
@@ -184,7 +184,7 @@ export const SERVICES_CATALOG: Record<string, ServiceDetail> = {
       'Rapport analytique mensuel avec préconisations'
     ],
     heroImage: '/portfolio/axeon/axeon-campagne-01.jpg',
-    relatedProjectIds: ['axeon-media']
+    relatedProjectIds: ['axeon-media', 'cap-assur']
   },
 
   'ia-solutions': {
