@@ -1,3 +1,4 @@
+import { MagneticCta } from '../components/MotionPrimitives';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react';
 import Logo from '../components/Logo';
@@ -22,11 +23,11 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
   const slide=(step:number)=>setIndex(i=>(i+p.gallery.length+step)%p.gallery.length);
   const item=p.gallery[index] || p.gallery[0];
   const from=history.state?.portfolioOrigin;
-  const cta=p.category==='web'?'/creation-de-site-web':'/community-management';
+  const cta=p.id==='popcard'?'/services/popcard':p.category==='web'?'/creation-de-site-web':'/community-management';
   return <main className="pf-page" key={slug}>
     <header className="pf-nav">
       <button onClick={()=>go('/')}><Logo className="pf-logo" /></button>
-      <button onClick={()=>from?history.back():navigate('/projets')}><ArrowLeft size={18}/>
+      <button className="dc-pill-btn" onClick={()=>from?history.back():navigate('/projets')}><ArrowLeft size={18}/>
         {from && from!=='/projets' && from!=='/realisations'?'Retour':'Toutes les réalisations'}</button>
     </header>
     <section className="pf-hero">
@@ -40,28 +41,36 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
       <div className="pf-intro">
         <p>{p.ourIntervention}</p>
         <div className="pf-actions">
-          {p.liveUrl && <a href={p.liveUrl} rel="noopener noreferrer" target="_blank">Visiter le site <ArrowUpRight size={19}/></a>}
-          {p.id==='cap-assur' && <a href="https://www.instagram.com/p/DhQuIRYFqlC/" target="_blank" rel="noopener noreferrer">Voir la publication <ArrowUpRight size={19}/></a>}
-          <a href="#images">Voir les visuels <ArrowRight size={17} style={{transform:'rotate(90deg)'}}/></a>
+          {p.liveUrl && <a className="dc-pill-btn" href={p.liveUrl} rel="noopener noreferrer" target="_blank">Visiter le site <ArrowUpRight size={19}/></a>}
+          {p.id==='cap-assur' && <a className="dc-pill-btn" href="https://www.instagram.com/p/DhQuIRYFqlC/" target="_blank" rel="noopener noreferrer">Voir la publication <ArrowUpRight size={19}/></a>}
+          {p.id==='popcard' && <a className="dc-pill-btn" href="https://capassur.netlify.app/" target="_blank" rel="noopener noreferrer">Voir la carte CAP’ASSUR</a>}
+          {p.id==='cap-assur' && <button className="dc-pill-btn" onClick={()=>navigate('/projet/popcard',{replace:true})}>Découvrir la Pop Card</button>}
         </div>
       </div>
-      <section id="images" className="pf-images" aria-label="Visuels du projet">
+      <section id="images" className={'pf-images pf-count-'+p.gallery.length} data-project={p.id} aria-label="Visuels du projet">
         {p.gallery.map((entry,i)=>
           <button key={entry.src} className={'pf-img pf-'+entry.type} onClick={()=>{
             setIndex(i); dialog.current?.showModal(); document.body.style.overflow='hidden';
           }}>
             <span><img alt={entry.caption} loading="lazy" src={entry.src}/><Maximize2 size={18}/></span>
-            <small>{entry.caption}</small>
+            <small aria-hidden="true">{entry.caption}</small>
           </button>
         )}
       </section>
-      <div className="pf-contact"><h2>Un projet en tête ?</h2><button onClick={()=>go(cta)}>Parlons-en <ArrowUpRight/></button></div>
+      <section className="pf-study">
+        <div>
+          <div className="pf-meta">Le parti pris</div>
+          <h2>{p.study.title}</h2>
+          <p>{p.study.body}</p>
+        </div>
+        <MagneticCta label={p.id==='popcard'?'Découvrir Pop Card':'Parlons de votre projet'} onClick={()=>go(cta)}/>
+      </section>
       <button className="pf-next" onClick={()=>navigate('/projet/'+next.slug,{replace:true})}>
         <ProjectArt project={next}/>
         <span><span className="pf-meta">Projet suivant</span><strong>{next.title}</strong></span>
         <ArrowRight/>
       </button>
-      <button className="pf-back" onClick={()=>navigate('/projets')}><ArrowLeft size={18}/> Toutes les réalisations</button>
+      <button className="pf-back dc-pill-btn" onClick={()=>navigate('/projets')}><ArrowLeft size={18}/> Toutes les réalisations</button>
     </div>
     <dialog className="pf-dialog" aria-label="Galerie du projet" ref={dialog}
       onClose={()=>{document.body.style.overflow=''}} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}

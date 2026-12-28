@@ -12,15 +12,15 @@ export function ProjectsGalleryPage({ onOpenProject, onNavigateWithCurtain }: {
   return <main className="pf-page pf-index">
     <header className="pf-nav">
       <button onClick={()=>onNavigateWithCurtain('/')}><Logo className="pf-logo" /></button>
-      <button onClick={()=>onNavigateWithCurtain('/')}><ArrowLeft size={18}/> Accueil</button>
+      <button className="dc-pill-btn" onClick={()=>onNavigateWithCurtain('/')}><ArrowLeft size={18}/> Accueil</button>
     </header>
     <div className="pf-wrap">
       <h1>Nos réalisations<span>.</span></h1>
       <div className="pf-cards">
-        {PORTFOLIO_PROJECTS.map((p,i)=>
+        {PORTFOLIO_PROJECTS.map(p=>
           <button className="pf-tile" key={p.id} onClick={()=>onOpenProject(p)}>
             <ProjectArt project={p}/>
-            <span className="pf-meta"><span>0{i+1}</span>{p.categoryLabel}</span>
+            <span className="pf-meta">{p.categoryLabel}</span>
             <strong>{p.title}<ArrowUpRight/></strong>
           </button>
         )}

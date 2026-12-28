@@ -19,23 +19,29 @@
 .pf-tile svg,.pf-actions svg {flex:none;color:var(--mint)}
 .pf-art {display:block;position:relative;overflow:hidden;width:100%;isolation:isolate;container-type:inline-size}
 .dc-tunnel-single-card .pf-art,.dc-gallery-plate .pf-art,.pf-wide,.pf-frame>.pf-art {height:100%}
-.pf-art img.pf-original {display:block;width:100%;height:100%;object-fit:cover;transition:transform .85s var(--dc-ease)}
-.pf-tile:hover .pf-original,.pf-next:hover .pf-original {transform:scale(1.055)}
 .pf-wall {display:grid;grid-template-columns:repeat(3,1fr);gap:1.45cqw;position:absolute;top:50%;left:50%;width:138%;transform:translate(-50%,-50%) rotate(-11deg);transition:scale .7s var(--dc-ease);transform-origin:0 0}
-.pf-art .pf-wall img,.dc-tunnel-plate:hover .pf-art .pf-wall img {width:100%;height:auto;aspect-ratio:1.72;object-fit:cover;object-position:top;border-radius:.82cqw;box-shadow:0 1.2cqw 2.5cqw #07132055;transform:none}
+.pf-art .pf-wall img {width:100%;height:auto;aspect-ratio:1.72;object-fit:cover;object-position:top;border-radius:.82cqw;box-shadow:0 1.2cqw 2.5cqw #07132055;transform:none}
 .pf-sites .pf-wall img:nth-child(3n+1) {translate:0 20%}
 .pf-sites .pf-wall img:nth-child(3n) {translate:0 -22%}
 .pf-posters .pf-wall {grid-template-columns:repeat(5,1fr);width:127%;top:51%}
-.pf-posters .pf-wall img,.dc-tunnel-plate:hover .pf-posters .pf-wall img {aspect-ratio:3/4}
+.pf-posters .pf-wall img {aspect-ratio:3/4}
 .pf-posters .pf-wall img:is(:nth-child(5n + 2), :nth-child(5n + 4)) {translate:0 -18%}
 .pf-posters .pf-wall img:is(:nth-child(5n + 1), :nth-child(5n + 3), :nth-child(5n + 5)) {translate:0 29%}
 .pf-art[data-art="sali-commodities"] .pf-wall img,.pf-art[data-art="gueliz-properties"] .pf-wall img {aspect-ratio:2.18;object-position:top left}
-.pf-art[data-art="sali-commodities"]:not(.pf-wide) .pf-wall {width:300%;gap:3cqw}
-.pf-art[data-art="sali-commodities"]:not(.pf-wide) .pf-wall img {aspect-ratio:1.8}
+.pf-art.pf-sites:not(.pf-wide) .pf-wall {width:300%;gap:3cqw}
+.pf-art.pf-sites:not(.pf-wide) .pf-wall img {aspect-ratio:1.8}
 .pf-wide[data-art="sali-commodities"] .pf-wall,.pf-wide[data-art="gueliz-properties"] .pf-wall {width:154%}
 .pf-posters[data-art="cap-assur"] .pf-wall img {box-shadow:0 .7cqw 2cqw #02143355}
 .pf-art:not(.pf-wide) .pf-wall {width:241%;gap:3cqw}
-.pf-art:not(.pf-wide) .pf-wall img {aspect-ratio:1.86;border-radius:2cqw}
+.pf-art:not(.pf-wide) .pf-wall img {border-radius:2cqw}
+.pf-art.pf-posters:not(.pf-wide) .pf-wall {width:331%;top:44%}
+.pf-art.pf-posters:not(.pf-wide) .pf-wall img {aspect-ratio:3/4}
+.pf-art.pf-posters:not(.pf-wide) .pf-wall img:nth-child(5n+3){translate:0 18%}
+.pf-wall img {min-width:0}
+.pf-art[data-art="popcard"] .pf-wall img {object-fit:contain;background:white;object-position:center}
+#poles .pf-art .pf-wall img,#poles button:hover .pf-art .pf-wall img,#poles button:focus-visible .pf-art .pf-wall img {transform:none;transition:none}
+.pf-tile .pf-art {transition:box-shadow .45s,translate .45s}
+.pf-tile:hover .pf-art {translate:0 -5px;box-shadow:0 20px 55px #0c1c3777}
 .pf-art:not(.pf-wide)::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#061a353d,transparent 45%);pointer-events:none}
 .pf-hero {height:clamp(380px,43vw,76svh);position:relative;isolation:isolate}
 .pf-wide::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1c2c46 0%,rgba(20,34,55,.87) 13%,rgba(18,32,54,.1) 63%,transparent)}
@@ -43,23 +49,47 @@
 .pf-heading .pf-meta {color:white;text-shadow:0 2px 6px #000;letter-spacing:.2em}
 .pf-intro {padding-block:3.6vw 6vw;align-items:flex-start}
 .pf-intro p {font-size:clamp(18px,1.6vw,28px);line-height:1.55;letter-spacing:-.018em;color:#d4dfec;max-width:46ch}
-.pf-actions {flex:none;display:grid;gap:14px;font-weight:600;font-size:14px}
-.pf-actions a {padding:0 0 9px;border-bottom:1px solid #ffffff38;justify-content:space-between}
-.pf-images {grid-template-columns:repeat(6,minmax(0,1fr));gap:3vw 2vw;scroll-margin:35px}
-.pf-img {grid-column:span 3;align-self:start}
-.pf-img span {position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#14233a;aspect-ratio:1.55}
-.pf-img img {width:100%;height:100%;object-fit:contain}
-.pf-img svg {position:absolute;bottom:12px;right:12px;color:white;background:#101e32c9;padding:8px;box-sizing:content-box;border-radius:50%}
-.pf-img:hover svg {background:#167e64}
-.pf-img small {display:block;margin-top:12px;color:#ccd7e7;font-size:14px}
-.pf-poster {grid-column:span 2}
-.pf-poster span {aspect-ratio:3/4}
-.pf-img:last-child:nth-child(odd):not(.pf-poster) {grid-column:span 6}
-.pf-img:last-child:nth-child(odd):not(.pf-poster) span {aspect-ratio:2.18}
-.pf-contact,.pf-next {margin-top:6vw;border-top:1px solid #ffffff36;padding-top:5vw}
-.pf-contact h2,.pf-next strong {font-size:clamp(30px,4vw,64px);display:block}
-.pf-contact button {border-radius:99px;background:#18775e;padding:15px 23px;font-weight:600}
-.pf-contact button:hover {background:#11634e}
+.pf-actions {flex:none;display:flex;flex-direction:column;align-items:start;gap:12px}
+.pf-page .dc-pill-btn {isolation:isolate;display:inline-flex;text-align:center;justify-content:center}
+.pf-page .dc-pill-btn::before {content:"";position:absolute;inset:-1px;background:white;z-index:-1;translate:-101% 0;transition:translate .55s var(--dc-expo);border-radius:inherit}
+.pf-page .dc-pill-btn:is(:hover,:focus-visible)::before {translate:0 0}
+.pf-page .dc-pill-btn:is(:hover,:focus-visible),.pf-page .dc-pill-btn:is(:hover,:focus-visible) svg {color:var(--dc-bg)}
+.pf-images {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:clamp(7px,1.25vw,22px);height:min(57vw,875px);scroll-margin:40px}
+.pf-img {grid-column:span 4;min-width:0;min-height:0;position:relative;overflow:hidden;border-radius:clamp(8px,1.2vw,22px);background:#142338}
+.pf-img>span {display:grid;position:absolute;inset:0;place-items:center}
+.pf-img img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.pf-img svg {position:absolute;bottom:12px;right:12px;color:white;background:#101e32c9;padding:8px;box-sizing:content-box;border-radius:50%;transition:background .3s}
+.pf-img:is(:hover,:focus-visible) svg {background:#167e64}
+.pf-img small {position:absolute;bottom:0;left:0;right:0;padding:48px 58px 18px 18px;background:linear-gradient(transparent,#0c172ee8);color:white;opacity:0;transition:opacity .4s;pointer-events:none}
+.pf-img:is(:hover,:focus-visible) small {opacity:1}
+.pf-img:is(:hover,:focus-visible) svg {z-index:1}
+.pf-count-3 .pf-img:first-child {grid-column:span 7;grid-row:span 2}
+.pf-count-3 .pf-img:not(:first-child) {grid-column:span 5}
+.pf-count-3[data-project="sali-commodities"] {height:min(42vw,690px)}
+.pf-count-3[data-project="sali-commodities"] .pf-img:first-child img {object-position:70% center}
+.pf-count-4 .pf-img:first-child {grid-column:span 8}
+.pf-count-4 .pf-img:nth-child(2),.pf-count-4 .pf-img:nth-child(3) {grid-column:span 4}
+.pf-count-4 .pf-img:last-child {grid-area:1/9/3/13}
+.pf-count-4 .pf-mobile img {object-fit:contain}
+.pf-count-5 .pf-img:first-child,.pf-count-5 .pf-img:nth-child(2) {grid-column:span 6}
+.pf-images[data-project="axeon-media"],.pf-images[data-project="cap-assur"] {height:min(71vw,1060px)}
+.pf-images[data-project="axeon-media"] .pf-img:first-child {grid-area:1/1/3/6}
+.pf-images[data-project="axeon-media"] .pf-img:nth-child(even) {grid-column:span 3}
+.pf-images[data-project="axeon-media"] .pf-img:nth-child(odd):not(:first-child) {grid-column:span 4}
+.pf-images[data-project="cap-assur"] .pf-img:first-child {grid-column:span 4}
+.pf-images[data-project="cap-assur"] .pf-img:nth-child(2) {grid-area:2/9/3/13}
+.pf-images[data-project="cap-assur"] .pf-img:nth-child(3) {grid-column:span 8}
+.pf-images[data-project="cap-assur"] .pf-img:nth-child(3) img {object-fit:contain;background:#102159}
+.pf-images[data-project="cap-assur"] .pf-img.pf-poster img {object-fit:contain;background:#0d2159}
+.pf-images[data-project="popcard"] {height:min(42vw,670px)}
+.pf-images[data-project="popcard"] .pf-img {grid-column:span 4;grid-row:span 2;background:#fff}
+.pf-images[data-project="popcard"] img {object-fit:contain;object-position:center}
+.pf-study {display:flex;align-items:center;justify-content:space-between;gap:5vw;padding:clamp(48px,8vw,124px) 0}
+.pf-study h2 {font-size:clamp(32px,4.25vw,68px);max-width:21ch}
+.pf-study p {margin-top:24px;font-size:clamp(17px,1.37vw,22px);line-height:1.65;color:#ced9e6;max-width:55ch}
+.pf-study .dc-cta {flex:none;text-align:center}
+.pf-next {border-top:1px solid #ffffff36;padding-top:5vw}
+.pf-next strong {font-size:clamp(30px,4vw,64px);display:block}
 .pf-next {width:100%;gap:4vw}
 .pf-next .pf-art {width:clamp(80px,12vw,195px);flex:none}
 .pf-next svg {margin-left:auto;flex:none}
@@ -74,7 +104,7 @@
 @media(max-width:960px) {
   .pf-cards {grid-template-columns:repeat(2,1fr)}
   .pf-intro {flex-direction:column;gap:26px;padding-block:24px 46px}
-  .pf-actions {display:flex;flex-wrap:wrap;gap:20px}
+  .pf-actions {flex-direction:row;flex-wrap:wrap}
   .pf-hero {height:58vw;min-height:300px}
   .pf-wide.pf-sites[data-art] .pf-wall {width:179%}
   .pf-posters .pf-wall {width:156%}
@@ -87,18 +117,23 @@
   .pf-index h1 {margin-block:34px}
   #poles.dc-tunnel-section {padding-top:104px}
   .pf-actions {font-size:13px}
-  .pf-index .pf-art {max-height:65svh}
+
   .pf-heading h1 {font-size:clamp(34px,10vw,60px)}
   .pf-meta {font-size:10px;letter-spacing:.12em}
   .pf-hero {min-height:0;height:72vw}
   .pf-wide.pf-sites[data-art] .pf-wall {width:218%;gap:2.8cqw}
   .pf-posters .pf-wall {width:174%}
   .pf-intro p {font-size:17px}
-  .pf-images {gap:28px}
-  .pf-img {grid-column:span 6}
-  .pf-mobile span {aspect-ratio:1/1.25}
-  .pf-contact {align-items:flex-start;flex-direction:column;gap:20px}
-  .pf-contact,.pf-next {margin-top:40px;padding-top:38px}
+  .pf-images {height:76vw}
+  .pf-images[data-project="sali-commodities"] {height:59vw}
+  .pf-images[data-project="axeon-media"],.pf-images[data-project="cap-assur"] {height:86vw}
+  .pf-images[data-project="popcard"] {height:40vw}
+  .pf-img small {display:none}
+  .pf-img svg {height:12px;width:12px;bottom:4px;right:4px;padding:5px}
+  .pf-nav .dc-pill-btn,.pf-actions .dc-pill-btn {padding:10px 13px;font-size:13px}
+  .pf-study {flex-direction:column;align-items:start;gap:28px}
+  .pf-study .dc-cta {width:140px}
+  .pf-next {padding-top:38px}
   .pf-next strong {font-size:23px}
   .pf-next .pf-meta {margin-top:0}
 }
@@ -118,3 +153,28 @@
 @keyframes pf-out {to {opacity:0}}
 @keyframes pf-in {from {opacity:0}}
 @keyframes pf-shape {from {border-radius:20px} to {border-radius:0}}
+
+/* Fit complete artwork into the tiles. Text and logos remain intact at every size. */
+.pf-images .pf-img img {object-fit:contain;object-position:center}
+.pf-images[data-project="gueliz-properties"] .pf-img {background:#f1e9de}
+.pf-images[data-project="gueliz-properties"] .pf-mobile {background:#63442f}
+.pf-images[data-project="imtiaz-taamine"] .pf-img {background:#f6f9ff}
+.pf-images[data-project="imtiaz-taamine"] .pf-img:nth-child(3) {background:#01143a}
+.pf-images.pf-count-3[data-project="sali-commodities"] {height:min(64vw,1010px);grid-template-rows:2fr 1fr}
+.pf-images.pf-count-3[data-project="sali-commodities"] .pf-img:first-child {grid-column:span 12;grid-row:span 1}
+.pf-images.pf-count-3[data-project="sali-commodities"] .pf-img:not(:first-child) {grid-column:span 6;background:#f7f9fc}
+.pf-images[data-project="axeon-media"] .pf-img {background:#16113b}
+.pf-images[data-project="axeon-media"] .pf-img:nth-child(n+2) img {object-fit:cover;object-position:center}
+.pf-images[data-project="cap-assur"] .pf-branding {background:#fff}
+.pf-images[data-project="cap-assur"] .pf-img:nth-child(3) {background:#102159}
+.pf-images[data-project="popcard"] .pf-img {background:linear-gradient(#1c2c46 24%,#fff 24%)}
+.pf-images[data-project="popcard"] .pf-img:first-child {background:linear-gradient(#0d2159 24%,#fff 24%)}
+.pf-images[data-project="popcard"] .pf-img img {object-position:top}
+.pf-images[data-project="popcard"] {height:min(38vw,600px)}
+.pf-images .pf-img:is(:hover,:focus-visible) small {font-size:14px}
+@media(max-width:620px) {
+  .pf-images.pf-count-4 {height:63vw}
+  .pf-images[data-project="gueliz-properties"] {height:62vw}
+  .pf-images[data-project="cap-assur"] {height:78vw}
+  .pf-images[data-project="axeon-media"] {height:73vw}
+}

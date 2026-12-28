@@ -1,3 +1,4 @@
+import { useServiceSteps } from './useServiceSteps';
 import { ProjectArt } from './ProjectArt';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -67,38 +68,11 @@ const CLIENT_LOGOS = [
 ];
 
 const EXPERTISES = [
-  {
-    slug: 'web',
-    title: 'Conception & Développement',
-    detail:
-      'Plateformes web haute performance, applications sur-mesure et architectures e-commerce robustes adaptées à vos objectifs d’acquisition.',
-    image: '/portfolio/websites/cap-mobile.jpg',
-    alt: 'Architecture web et mobile haute performance CAP Investment Solutions',
-  },
-  {
-    slug: 'branding',
-    title: 'Identité de Marque & Design',
-    detail:
-      'Logotype statutaire, charte graphique complète, design system et direction artistique sur mesure pour imposer votre autorité.',
-    image: '/portfolio/branding/capassur-charte-cover.jpg',
-    alt: 'Charte graphique officielle et identité statutaire CAP’ASSUR',
-  },
-  {
-    slug: 'social-media',
-    title: 'Stratégie & Visibilité',
-    detail:
-      'Stratégie éditoriale social media, campagnes de conversion ciblées, référencement naturel (SEO) et production visuelle continue.',
-    image: '/portfolio/axeon/axeon-campagne-01.jpg',
-    alt: 'Campagne de visibilité éditoriale et publicitaire Axeon Media',
-  },
-  {
-    slug: 'ia-solutions',
-    title: 'Intelligence Artificielle & Automatisation',
-    detail:
-      'Intégration d’agents intelligents, qualification automatisée de prospects, chatbots conversationnels et flux opérationnels optimisés.',
-    image: '/portfolio/websites/imtiaz-mobile.jpg',
-    alt: 'Automatisation des flux de devis et acquisition digitale Imtiaz Taamine',
-  },
+  {slug:'web', title:'Conception & développement', detail:'Sites vitrines, boutiques en ligne et applications web sur mesure.', image:'/portfolio/websites/gueliz-mobile.jpg', alt:'Accueil du site Gueliz Properties'},
+  {slug:'branding', title:'Identité de marque', detail:'Logo, palette, typographies et règles pour les décliner sur chaque support.', image:'/portfolio/branding/capassur-charte-logos.jpg', alt:'Déclinaisons du logo CAP’ASSUR'},
+  {slug:'social-media', title:'Stratégie & visibilité', detail:'Ligne éditoriale, campagnes et contenus pour les réseaux sociaux.', image:'/portfolio/axeon/axeon-carousel-01.jpg', alt:'Publication d’Axeon Media'},
+  {slug:'ia-solutions', title:'Intelligence artificielle & automatisation', detail:'Assistants de conversation, qualification des demandes et suivi automatisé.', image:'/portfolio/websites/imtiaz-mobile.jpg', alt:'Parcours de demande de devis'},
+  {slug:'popcard', title:'Pop Card', detail:'Une carte à votre image pour partager votre profil et vos coordonnées en un scan.', image:'/portfolio/popcard/capassur.png', alt:'Pop Card de CAP’ASSUR'}
 ];
 
 const SENTENCE_LINES = [
@@ -178,11 +152,7 @@ export function SaliDigiCom({
 
   const handleOpenAllProjects = () => {
     if (onOpenAllProjects) {
-      if (runWithCurtain) {
-        runWithCurtain(() => onOpenAllProjects());
-      } else {
-        onOpenAllProjects();
-      }
+      onOpenAllProjects();
     } else {
       setIsGalleryOpen(true);
     }
@@ -195,6 +165,8 @@ export function SaliDigiCom({
   };
 
   // Editorial Services directional counter-slide curtain refs (chunk-46.js)
+  const trackRef = useRef<HTMLDivElement>(null);
+  useServiceSteps(trackRef, EXPERTISES.length);
   const serviceSlideRefs = useRef<Array<HTMLDivElement | null>>([]);
   const serviceImgRefs = useRef<Array<HTMLImageElement | null>>([]);
   const prevExpertiseRef = useRef<number>(0);
@@ -278,6 +250,30 @@ export function SaliDigiCom({
     prevExpertiseRef.current = nextIdx;
     setActiveExpertise(nextIdx);
   };
+
+  // Each native scroll stop advances one service, including in reverse.
+  useEffect(() => {
+    const track=trackRef.current;
+    if (!track) return;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>{
+      if (reduced.matches) return;
+      const rect=track.getBoundingClientRect();
+      const distance=rect.height - (track.firstElementChild as HTMLElement).offsetHeight;
+      const progress=clamp(-rect.top / Math.max(distance,1),0,1);
+      switchExpertise(Math.round(progress*(EXPERTISES.length-1)));
+    };
+    const observer=new ResizeObserver(update);
+    observer.observe(track);
+    window.addEventListener('scroll',update,{passive:true});
+    reduced.addEventListener('change',update);
+    update();
+    return ()=>{
+      observer.disconnect();
+      window.removeEventListener('scroll',update);
+      reduced.removeEventListener('change',update);
+    };
+  },[]);
 
   // Master 60/120fps choreography subscriber (Hero Split, Video Follower, Sentence Scrub, 3D Z-Tunnel, SKF Parallax, City Preview)
   useEffect(() => {
@@ -411,8 +407,8 @@ export function SaliDigiCom({
       // 5. PINNED 3D Z-SPACE PERSPECTIVE TUNNEL GALLERY (chunk-500.js)
       if (tunnelSecRef.current) {
         const tr = tunnelSecRef.current.getBoundingClientRect();
-        const dampedTop = tr.top + scrollLag;
-        if (isDesktop && !s.reducedMotion) {
+        const dampedTop = tr.top + (isDesktop ? scrollLag : 0);
+        if (!s.reducedMotion) {
           const span = Math.max(1, tr.height - vh);
           const gp = clamp(-dampedTop / span, 0, 1);
 
@@ -452,8 +448,9 @@ export function SaliDigiCom({
             }
 
             const sideSign = idx % 2 === 0 ? -1 : 1;
-            const posX = sideSign * vw * 0.23 + cursorParX;
-            const posY = -relZ * 0.12 + 10 + cursorParY;
+            const posX = isDesktop ? sideSign * vw * 0.23 + cursorParX :
+              sideSign * vw * (0.055 + 0.42 * clamp(-relZ / spacingZ,0,1));
+            const posY = isDesktop ? -relZ * 0.12 + 10 + cursorParY : vh * 0.025 - relZ * 0.026;
 
             // Smooth emergence out of deep darkness & fade past camera
             let alpha = 1;
@@ -463,18 +460,21 @@ export function SaliDigiCom({
               alpha = clamp(1 - (relZ - 240) / 360, 0, 1);
             }
 
-            const isHovered = hoveredPoleRef.current === idx;
-            const hoverScale = isHovered ? 1.02 : 1.0;
+            if (!isDesktop) {
+              alpha = Math.min(clamp((relZ+1220)/980,0,1),clamp((430-relZ)/360,0,1));
+            }
+            const isHovered = isDesktop && hoveredPoleRef.current === idx;
+            const hoverScale = 1;
             const sideYaw = sideSign * -4.5;
 
             plateEl.style.opacity = alpha.toFixed(3);
             plateEl.tabIndex = alpha > 0.32 ? 0 : -1;
             plateEl.style.pointerEvents = alpha > 0.32 ? 'auto' : 'none';
-            plateEl.style.zIndex = String(20 + idx * 2 + (isHovered ? 10 : 0));
+            plateEl.style.zIndex = String(40 - idx * 2 + (isHovered ? 10 : 0));
             plateEl.style.transform = `translate3d(calc(-50% + ${posX.toFixed(1)}px), calc(-50% + ${posY.toFixed(1)}px), ${relZ.toFixed(1)}px) rotateX(${waveBendX.toFixed(2)}deg) rotateY(${sideYaw.toFixed(2)}deg) scale(${hoverScale})`;
           });
 
-          const desiredPole = hoveredPoleRef.current !== null ? hoveredPoleRef.current : closestIdx;
+          const desiredPole = isDesktop && hoveredPoleRef.current !== null ? hoveredPoleRef.current : closestIdx;
           if (desiredPole !== activePoleRef.current) {
             const switchDirection: 1 | -1 = desiredPole > activePoleRef.current ? 1 : -1;
             activePoleRef.current = desiredPole;
@@ -527,6 +527,14 @@ export function SaliDigiCom({
       stageEl?.removeEventListener('mouseleave', onVideoLeave);
     };
   }, []);
+
+  useEffect(()=>{
+    const section=location.hash.slice(1);
+    if (history.state?.cardY != null) return;
+    if (section!=='expertises' && section!=='poles') return;
+    const frame=requestAnimationFrame(()=>document.getElementById(section)?.scrollIntoView({behavior:'instant'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
 
   // Section tracking for navigation sync
   useEffect(() => {
@@ -911,7 +919,7 @@ export function SaliDigiCom({
         {/* Desktop Pinned 3D Z-Corridor (>= 1024px) */}
         <div className="dc-tunnel-sticky relative overflow-hidden">
           {/* Titre du projet actif sur le côté droit (conforme au modèle Digital Cover) */}
-          <div className="pf-hud pointer-events-none">
+          <div className="pf-hud pointer-events-none" style={{opacity:isAllProjectsPassed?0:1}}>
             <div className="text-[26px] lg:text-[32px] font-extrabold text-white tracking-tight drop-shadow-md">
               {PORTFOLIO_PROJECTS[activePoleIndex]?.title}
             </div>
@@ -928,21 +936,7 @@ export function SaliDigiCom({
                 isAllProjectsPassed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
             >
-              <button
-                type="button"
-                onClick={handleOpenAllProjects}
-                className="dc-tunnel-diamond-btn group"
-                aria-label="Voir toutes nos réalisations"
-              >
-                <div className="dc-tunnel-diamond-content">
-                  <svg className="w-6 h-6 text-[#1D9878] mb-1.5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                  <span className="text-[12px] font-bold text-white tracking-wider underline underline-offset-4 decoration-[#1D9878]">
-                    Voir tous nos projets
-                  </span>
-                </div>
-              </button>
+              {isAllProjectsPassed && <MagneticPrismCta label="Tous les projets" ariaLabel="Voir toutes les réalisations" dashOffset={prismDashOffset} onClick={handleOpenAllProjects}/>}
             </div>
 
             {/* Planches de projets en format portrait (z-index 20+ passant DEVANT Bouton 2) */}
@@ -954,6 +948,7 @@ export function SaliDigiCom({
                 }}
                 type="button"
                 onMouseEnter={() => {
+                  if (window.innerWidth < 1024) return;
                   hoveredPoleRef.current = idx;
                   if (idx !== activePoleRef.current) {
                     setPoleSwitchDir(idx > activePoleRef.current ? 1 : -1);
@@ -991,22 +986,7 @@ export function SaliDigiCom({
                 : 'opacity-100 pointer-events-auto translate-y-0'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => handleOpenProject(PORTFOLIO_PROJECTS[activePoleIndex])}
-              className="dc-tunnel-diamond-btn group"
-              aria-label={`Voir le projet ${PORTFOLIO_PROJECTS[activePoleIndex]?.title || ''}`}
-            >
-              <div className="dc-tunnel-diamond-content">
-                <svg className="w-5 h-5 text-[#1D9878] mb-1 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <span className="text-[12px] font-bold text-white tracking-wider underline underline-offset-4 decoration-[#1D9878]">
-                  Voir le projet
-                </span>
-              </div>
-            </button>
+            {!isAllProjectsPassed && <MagneticPrismCta label="Voir le projet" ariaLabel={`Voir le projet ${PORTFOLIO_PROJECTS[activePoleIndex]?.title}`} dashOffset={prismDashOffset} onClick={()=>handleOpenProject(PORTFOLIO_PROJECTS[activePoleIndex])}/>}
           </div>
         </div>
 
@@ -1131,8 +1111,9 @@ export function SaliDigiCom({
       {/* =====================================================================
           SEQUENCE 6 — SERVICES DIRECTIONAL IMAGE CURTAIN & HOLLOW METRICS
          ===================================================================== */}
-      <section id="expertises" className="dc-section-space bg-[#1C2C46]">
-        <div className="dc-container-inset">
+      <section id="expertises" className="bg-[#1C2C46]">
+        <div className="dc-steps" ref={trackRef} style={{'--steps':EXPERTISES.length} as React.CSSProperties}>
+        <div className="dc-pin dc-container-inset">
           <div className="dc-services-layout">
             {/* Left vertical architectural frame with double-counter-slide curtain (chunk-46.js) */}
             <div className="dc-services-visual">
@@ -1142,7 +1123,7 @@ export function SaliDigiCom({
                   ref={(el) => {
                     serviceSlideRefs.current[idx] = el;
                   }}
-                  className="dc-service-slide"
+                  className="dc-service-slide" data-service={exp.slug} aria-hidden={idx!==activeExpertise}
                 >
                   <img
                     ref={(el) => {
@@ -1158,32 +1139,30 @@ export function SaliDigiCom({
 
             {/* Right borderless typographic list with sibling dimming & accordion reveal */}
             <div>
-              <SuptitleTag label="Savoir-faire" />
+              <div className="dc-step-label"><SuptitleTag label="Savoir-faire" /><span aria-hidden="true">0{activeExpertise+1} / 0{EXPERTISES.length}</span></div>
               <SplitLines as="h2" className="dc-h2" lines={['Nos expertises']} />
 
               <div className="dc-service-list">
                 {EXPERTISES.map((item, idx) => {
                   const isCurrent = idx === activeExpertise;
                   return (
-                    <div
+                    <button type="button"
                       key={item.title}
-                      onMouseEnter={() => switchExpertise(idx)}
-                      onFocus={() => switchExpertise(idx)}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      onFocus={(event)=>{
+                        if(event.currentTarget.matches(':focus-visible') && !matchMedia('(prefers-reduced-motion:reduce)').matches){
+                          trackRef.current?.querySelectorAll('.dc-stop')[idx]?.scrollIntoView({block:'start',behavior:'instant'});
+                        }
+                      }}
                       onClick={() => handleOpenService(item.slug)}
                       className={`dc-service-row ${isCurrent ? 'is-active' : ''} group cursor-pointer`}
-                      role="button"
-                      tabIndex={0}
                     >
                       <span className="dc-service-row-base" aria-hidden="true" />
                       <span className="dc-service-title">
                         <span>{item.title}</span>
                         <span
                           className="dc-service-arrow-pill"
-                          title={`Découvrir la page dédiée : ${item.title}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenService(item.slug);
-                          }}
+                          aria-hidden="true"
                         >
                           <ArrowUpRight className="w-4 h-4 text-white group-hover:rotate-45 transition-transform" />
                         </span>
@@ -1191,20 +1170,20 @@ export function SaliDigiCom({
                       <span className={`dc-service-desc-grid ${isCurrent ? 'is-open' : ''}`}>
                         <span className="dc-service-desc-inner">{item.detail}</span>
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
 
-              <div className="mt-10">
-                <MagneticCta
-                  label="Démarrer un projet"
-                  onClick={() => onOpenQuestionnaire('website')}
-                />
-              </div>
             </div>
           </div>
-
+        </div>
+        <div className="dc-stops" aria-hidden="true">
+          {EXPERTISES.map(exp=><div key={exp.slug} className="dc-stop"/>)}
+        </div>
+        </div>
+        <div className="dc-container-inset">
+          <div className="dc-step-cta"><MagneticCta label="Démarrer un projet" onClick={()=>onOpenQuestionnaire('website')}/></div>
           {/* Hollow Stroked Key Figures (.b-skf — chunk-842.js staggered char rise + parallax) */}
           <div ref={skfWrap.ref} className="dc-skf-grid">
             <div
@@ -1214,7 +1193,7 @@ export function SaliDigiCom({
               className="dc-skf-item"
             >
               <span className="dc-hollow-num">
-                <SplitChars word="4" baseDelay={0.04} stagger={0.05} revealed={skfWrap.inView} />
+                <SplitChars word="5" baseDelay={0.04} stagger={0.05} revealed={skfWrap.inView} />
               </span>
               <SplitLines
                 as="p"
@@ -1222,7 +1201,7 @@ export function SaliDigiCom({
                 lines={['Pôles complémentaires intégrés au studio']}
               />
               <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                Web, identité visuelle, acquisition sociale et automatisation réunis sous une même direction.
+                Web, identité de marque, visibilité, automatisation et Pop Card.
               </p>
             </div>
 

@@ -1,3 +1,4 @@
+import { PopCardServicePage } from './pages/PopCardServicePage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import WebGLPrism from './components/WebGLPrism';
 import { SaliDigiCom } from './components/SaliDigiCom';
@@ -224,7 +225,7 @@ function AppContent() {
     return (
       <div className="min-h-screen bg-[#1C2C46]">
         <CurvedCurtainTransition transitionId={curtainId} onMidpoint={handleCurtainMidpoint} />
-        <ServiceDetailPage slug={route.slug} onNavigateWithCurtain={handleNavigateWithCurtain} />
+        {route.slug === "popcard" ? <PopCardServicePage/> : <ServiceDetailPage slug={route.slug} onNavigateWithCurtain={handleNavigateWithCurtain} />}
       </div>
     );
   }

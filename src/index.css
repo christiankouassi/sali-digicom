@@ -1815,3 +1815,88 @@ select.dc-input::placeholder {
     clip-path: none !important;
   }
 }
+
+
+/* Sticky sequence with native stops. Scrolling resumes beyond the end markers. */
+.dc-steps {position:relative}
+.dc-pin {position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-top:6svh}
+.dc-stops {position:absolute;inset:0;pointer-events:none}
+.dc-step-label {display:flex;align-items:baseline;justify-content:space-between}
+.dc-step-label>span {font-size:14px;color:#7de4c2;font-variant-numeric:tabular-nums}
+.dc-step-cta {display:flex;justify-content:center;padding-block:32px}
+.dc-service-slide[data-service=popcard],.dc-service-slide[data-service=branding] {background:#dfe7f4}
+.dc-service-slide:is([data-service=popcard],[data-service=branding]) img {object-fit:contain}
+.dc-service-slide[data-service=popcard] img {background:#0c2159;padding:7%}
+.dc-service-slide[data-service=web] img {object-position:50% center}
+.dc-service-slide[data-service=ia-solutions] img {object-position:47% center}
+.dc-pin .dc-services-visual:after {background:linear-gradient(180deg,transparent 75%,#131f332e)}
+.dc-pin .dc-services-layout {align-items:center}
+.dc-pin .dc-services-visual {max-height:72svh;border-radius:18px}
+.dc-pin .dc-service-list {margin-top:clamp(6px,2vh,24px)}
+.dc-pin .dc-service-row {padding:clamp(7px,1.45svh,18px) 0;display:block}
+.dc-pin .dc-service-title {font-size:clamp(17px,min(1.8vw,3vh),26px);gap:8px;line-height:1.24}
+.dc-pin .dc-service-desc-inner {min-height:0;padding:0;line-height:1.4}
+.dc-pin .is-open .dc-service-desc-inner {padding-top:6px}
+.dc-pin .dc-service-list:hover .dc-service-row:not(.is-active):not(:hover) {opacity:.68}
+.dc-pin .dc-service-row:focus-visible {outline:2px solid #69dfb7;outline-offset:2px}
+.pf-hud {transition:opacity .5s}
+.dc-tunnel-plate:hover .dc-tunnel-single-card {transform:translateZ(0)}
+@media (prefers-reduced-motion:no-preference) {
+  .dc-steps {height:calc(var(--steps)*100svh)}
+  .dc-stop {height:100svh}
+  #poles.dc-tunnel-section {height:615svh;padding:0}
+  #poles .dc-tunnel-sticky {display:block}
+  #poles .dc-mobile-poles {display:none}
+}
+@media (max-width:1023px) {
+  .dc-tunnel-sticky .dc-tunnel-plate {width:min(61vw,37svh);max-width:344px}
+  #poles .pf-hud {top:12svh;width:88%}
+  #poles .pf-hud>div:first-child {font-size:clamp(19px,5vw,26px);line-height:1.1}
+  #poles .pf-hud>div+div {font-size:10px;letter-spacing:.1em;color:#77dfbd}
+  #poles .dc-tunnel-bottom-cta {bottom:2svh;scale:.78;transform-origin:bottom left}
+  #poles .dc-tunnel-single-card {border-radius:16px}
+}
+@media (max-width:900px) and (orientation:portrait) {
+  .dc-pin {padding:8svh 6vw 1svh}
+  .dc-pin .dc-services-layout {grid-template-columns:1fr;gap:2svh}
+  .dc-pin .dc-services-visual {width:100%;height:clamp(124px,31svh,380px);aspect-ratio:auto}
+  .dc-pin .dc-service-slide[data-service=popcard] img {padding:2%}
+  .dc-pin .dc-service-slide[data-service=social-media] img {object-position:50% 63%}
+  .dc-pin .dc-service-row {padding:1svh 0}
+  .dc-pin .dc-service-arrow-pill {width:29px;height:29px;margin:0}
+  .dc-pin .dc-diamond-tag {font-size:15px;line-height:1.2;margin:0}
+  .dc-pin .dc-h2 {font-size:clamp(24px,3.55svh,32px)}
+  .dc-pin .dc-service-list {margin-top:1svh}
+  .dc-pin .dc-service-desc-inner {font-size:14px}
+  .dc-pin .dc-service-title {font-size:clamp(16px,2.2svh,23px)}
+}
+@media (max-height:730px) and (orientation:portrait) {
+  .dc-pin .dc-services-visual {height:23svh}
+  .dc-pin .dc-service-row {padding:.7svh 0}
+  .dc-pin .dc-h2 {display:none}
+}
+@media (orientation:landscape) and (max-height:640px) {
+  .dc-pin {padding:10svh 5vw 0}
+  .dc-pin .dc-services-layout {grid-template-columns:36% 1fr;gap:4vw}
+  .dc-pin .dc-h2 {display:none}
+  .dc-pin .dc-diamond-tag {margin:0;font-size:14px}
+  .dc-pin .dc-service-arrow-pill {width:24px;height:24px;margin:0}
+  .dc-pin .dc-service-row {padding:.9svh 0}
+  .dc-pin .dc-service-title {font-size:clamp(14px,2vw,18px)}
+  .dc-pin .dc-service-desc-inner {font-size:13px}
+  #poles .pf-hud {top:5svh;max-width:57vw}
+  #poles .dc-tunnel-bottom-cta {left:81%;bottom:25svh}
+}
+@media (prefers-reduced-motion:reduce) {
+  .dc-pin {height:auto;position:relative;padding-block:90px 24px}
+  .dc-stops {display:none}
+  .dc-pin .dc-service-desc-grid {visibility:visible;opacity:1;grid-template-rows:1fr}
+  .dc-pin .dc-service-desc-inner {padding-top:6px}
+  .dc-pin .dc-step-label>span {display:none}
+  #poles.dc-tunnel-section {height:auto}
+  #poles .dc-mobile-poles {display:block}
+}
+@media(max-width:900px) and (orientation:portrait) {
+  .dc-service-slide[data-service=web] img {object-position:50% 43%}
+  .dc-service-slide[data-service=ia-solutions] img {object-position:50% 32%}
+}
