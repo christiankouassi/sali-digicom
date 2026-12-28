@@ -1,3 +1,5 @@
+import {Universe} from './Universe';
+import {tr, en, staticPreview} from '../locale';
 import { useServiceSteps } from './useServiceSteps';
 import { ProjectArt } from './ProjectArt';
 import React, { useEffect, useRef, useState } from 'react';
@@ -68,17 +70,17 @@ const CLIENT_LOGOS = [
 ];
 
 const EXPERTISES = [
-  {slug:'web', title:'Conception & développement', detail:'Sites vitrines, boutiques en ligne et applications web sur mesure.', image:'/portfolio/websites/gueliz-mobile.jpg', alt:'Accueil du site Gueliz Properties'},
-  {slug:'branding', title:'Identité de marque', detail:'Logo, palette, typographies et règles pour les décliner sur chaque support.', image:'/portfolio/branding/capassur-charte-logos.jpg', alt:'Déclinaisons du logo CAP’ASSUR'},
-  {slug:'social-media', title:'Stratégie & visibilité', detail:'Ligne éditoriale, campagnes et contenus pour les réseaux sociaux.', image:'/portfolio/axeon/axeon-carousel-01.jpg', alt:'Publication d’Axeon Media'},
-  {slug:'ia-solutions', title:'Intelligence artificielle & automatisation', detail:'Assistants de conversation, qualification des demandes et suivi automatisé.', image:'/portfolio/websites/imtiaz-mobile.jpg', alt:'Parcours de demande de devis'},
-  {slug:'popcard', title:'Pop Card', detail:'Une carte à votre image pour partager votre profil et vos coordonnées en un scan.', image:'/portfolio/popcard/capassur.png', alt:'Pop Card de CAP’ASSUR'}
+  {slug:'web', title:tr("Conception & développement","Design & development"), detail:tr("Du premier croquis à la mise en ligne, nous concevons des sites, des boutiques et des applications adaptés à vos clients.","From the first sketch to launch, we build websites, online stores and apps around the people who use them."), image:'/portfolio/websites/gueliz-mobile.jpg', alt:tr("Accueil du site Gueliz Properties","Gueliz Properties homepage")},
+  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/portfolio/branding/capassur-charte-logos.jpg', alt:tr("Déclinaisons du logo CAP’ASSUR","CAP’ASSUR logo variations")},
+  {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/portfolio/axeon/axeon-carousel-01.jpg', alt:tr("Publication d’Axeon Media","Axeon Media social post")},
+  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/universe/ai-automation-v2.webp', alt:tr("Suivi automatisé des demandes","Automated enquiry tracking")},
+  {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/portfolio/popcard/capassur.png', alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
 ];
 
 const SENTENCE_LINES = [
-  'Quel que soit votre secteur,',
-  'nous hissons votre image digitale',
-  'au niveau d’exigence de votre marque.',
+  tr("Quel que soit votre secteur,","Whatever your industry,"),
+  tr("nous hissons votre image digitale","we build a digital presence"),
+  tr("au niveau d’exigence de votre marque.","that reflects your brand."),
 ];
 
 function clamp(v: number, min: number, max: number): number {
@@ -277,6 +279,7 @@ export function SaliDigiCom({
 
   // Master 60/120fps choreography subscriber (Hero Split, Video Follower, Sentence Scrub, 3D Z-Tunnel, SKF Parallax, City Preview)
   useEffect(() => {
+    const orbit=introRef.current?.querySelector<HTMLElement>('.orbit');
     const videoFollower = {
       inside: false,
       lerpX: 0,
@@ -312,17 +315,18 @@ export function SaliDigiCom({
 
       // 1. HERO FULL OFF-SCREEN SPLIT & MASKED LINE EXIT (chunk-930.js)
       if (introRef.current && topWordRef.current && bottomWordRef.current) {
-        if (vw >= 900 && !s.reducedMotion) {
+        if (vw > 900 && !s.reducedMotion) {
           const rect = introRef.current.getBoundingClientRect();
           const dampedTop = rect.top + scrollLag;
           const span = Math.max(1, rect.height - vh);
           const hp = clamp(-dampedTop / span, 0, 1);
 
+          if (orbit) orbit.style.transform='translateX('+(-23*hp*hp)+'vw) scale('+(1+hp*.10)+')';
           const leftExitDist = vw * 0.68 + 120;
           const rightExitDist = vw * 0.68 + 120;
 
           topWordRef.current.style.transform = `translate3d(${(-hp * leftExitDist).toFixed(1)}px, 0, 0)`;
-          bottomWordRef.current.style.transform = `translate3d(${(hp * rightExitDist).toFixed(1)}px, 0, 0)`;
+          bottomWordRef.current.style.transform = `translate3d(${(-hp * rightExitDist*.85).toFixed(1)}px, 0, 0)`;
 
           heroLineRefs.current.forEach((lineEl, i) => {
             if (!lineEl) return;
@@ -345,6 +349,8 @@ export function SaliDigiCom({
             });
           }
         } else {
+          if (orbit) orbit.style.transform='none';
+          if(lastHeroCtaBucket>0){lastHeroCtaBucket=0;setHeroCtaMotion({x:0,opacity:1})}
           topWordRef.current.style.transform = 'none';
           bottomWordRef.current.style.transform = 'none';
           heroLineRefs.current.forEach((lineEl) => {
@@ -423,7 +429,7 @@ export function SaliDigiCom({
           // Keep the last card in view before revealing the index.
           const spacingZ = 750;
           const cameraZ = -150 + gp * ((PORTFOLIO_PROJECTS.length - 1) * spacingZ + 950);
-          const allPassed = cameraZ >= (PORTFOLIO_PROJECTS.length - 1) * spacingZ + 250;
+          const allPassed = cameraZ >= (PORTFOLIO_PROJECTS.length - 1) * spacingZ + 370;
           if (allPassed !== isAllProjectsPassedRef.current) {
             isAllProjectsPassedRef.current = allPassed;
             setIsAllProjectsPassed(allPassed);
@@ -441,16 +447,16 @@ export function SaliDigiCom({
             const baseZ = -idx * spacingZ;
             const relZ = baseZ + cameraZ; // negative = ahead in tunnel, positive = passing camera
 
-            const distToFocus = Math.abs(relZ + 60);
+            const distToFocus = Math.abs(relZ + (isDesktop ? 155 : 60));
             if (distToFocus < closestDist) {
               closestDist = distToFocus;
               closestIdx = idx;
             }
 
             const sideSign = idx % 2 === 0 ? -1 : 1;
-            const posX = isDesktop ? sideSign * vw * 0.23 + cursorParX :
+            const posX = isDesktop ? (sideSign * .04 - .192) * vw + cursorParX + sideSign * vw * .127 * clamp(-relZ/spacingZ,0,1) :
               sideSign * vw * (0.055 + 0.42 * clamp(-relZ / spacingZ,0,1));
-            const posY = isDesktop ? -relZ * 0.12 + 10 + cursorParY : vh * 0.025 - relZ * 0.026;
+            const posY = isDesktop ? -relZ * 0.065 + 18 + cursorParY : vh * 0.025 - relZ * 0.026;
 
             // Smooth emergence out of deep darkness & fade past camera
             let alpha = 1;
@@ -460,12 +466,14 @@ export function SaliDigiCom({
               alpha = clamp(1 - (relZ - 240) / 360, 0, 1);
             }
 
-            if (!isDesktop) {
+            if (isDesktop) {
+              alpha=clamp((relZ+1300)/1040,0,1)*clamp((455-relZ)/330,0,1);
+            } else {
               alpha = Math.min(clamp((relZ+1220)/980,0,1),clamp((430-relZ)/360,0,1));
             }
             const isHovered = isDesktop && hoveredPoleRef.current === idx;
             const hoverScale = 1;
-            const sideYaw = sideSign * -4.5;
+            const sideYaw = sideSign * -3;
 
             plateEl.style.opacity = alpha.toFixed(3);
             plateEl.tabIndex = alpha > 0.32 ? 0 : -1;
@@ -493,7 +501,7 @@ export function SaliDigiCom({
       }
 
       // 6. HOLLOW KEY FIGURES DIFFERENTIAL PARALLAX (chunk-842.js)
-      if (vw >= 900 && !s.reducedMotion) {
+      if (vw > 900 && !s.reducedMotion) {
         skfColRefs.current.forEach((col, idx) => {
           if (!col) return;
           const cr = col.getBoundingClientRect();
@@ -531,7 +539,7 @@ export function SaliDigiCom({
   useEffect(()=>{
     const section=location.hash.slice(1);
     if (history.state?.cardY != null) return;
-    if (section!=='expertises' && section!=='poles') return;
+    if (!['expertises','poles','contact','atelier'].includes(section)) return;
     const frame=requestAnimationFrame(()=>document.getElementById(section)?.scrollIntoView({behavior:'instant'}));
     return ()=>cancelAnimationFrame(frame);
   },[]);
@@ -626,11 +634,17 @@ export function SaliDigiCom({
     if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
       setContactFeedback({
         kind: 'error',
-        text: 'Merci de renseigner votre nom, votre adresse e-mail et l’objet de votre demande.',
+        text: tr("Merci de renseigner votre nom, votre adresse e-mail et l’objet de votre demande.","Enter your name, email and message."),
       });
       return;
     }
 
+    if(staticPreview){
+      const body=[contactForm.message,contactForm.name,contactForm.company,contactForm.email,contactForm.phone].join('\n');
+      location.href='mailto:contact@sali-digicom.com?subject=SALI%20DigiCom&body='+encodeURIComponent(body);
+      setContactFeedback({kind:'success',text:tr("Finalisez l’envoi dans votre messagerie ou écrivez à contact@sali-digicom.com.","Send the draft in your email app or write to contact@sali-digicom.com.")});
+      return;
+    }
     setContactSending(true);
     setContactFeedback({ kind: 'idle', text: '' });
 
@@ -667,17 +681,17 @@ export function SaliDigiCom({
         }),
       });
 
-      if (!res.ok) throw new Error('Request failed');
+      if (!res.ok || res.headers.get('content-type')?.includes('text/html')) throw new Error('Request failed');
 
       setContactFeedback({
         kind: 'success',
-        text: 'Votre message a bien été transmis à l’équipe SALI DigiCom. Nous revenons vers vous sous 24 heures.',
+        text: tr("Votre message a bien été transmis à l’équipe SALI DigiCom. Nous revenons vers vous sous 24 heures.","We have received your message and will reply within 24 hours."),
       });
       setContactForm({ name: '', email: '', phone: '', company: '', message: '' });
     } catch {
       setContactFeedback({
         kind: 'error',
-        text: 'La connexion au serveur d’envoi a échoué. Vous pouvez aussi nous joindre directement à contact@sali-digicom.com.',
+        text: tr("La connexion au serveur d’envoi a échoué. Vous pouvez aussi nous joindre directement à contact@sali-digicom.com.","Delivery failed. You can reach us at contact@sali-digicom.com."),
       });
     } finally {
       setContactSending(false);
@@ -693,6 +707,7 @@ export function SaliDigiCom({
          ===================================================================== */}
       <section id="intro" ref={introRef} className="dc-intro">
         <div className="dc-intro-sticky">
+          <Universe open={handleOpenService}/>
           <div className="dc-container dc-intro-top-row">
             <div ref={topWordRef} className="dc-word-monument dc-word-monument--top">
               <SplitChars word="SALI" baseDelay={0.08} rollOnHover revealed={isReady} />
@@ -700,7 +715,7 @@ export function SaliDigiCom({
 
             <div className="shrink-0">
               <MagneticCta
-                label="Démarrer un projet"
+                label={tr("Démarrer un projet","Start a project")}
                 onClick={scrollToContactDirect}
                 offsetX={heroCtaMotion.x}
                 fadeOpacity={heroCtaMotion.opacity}
@@ -712,7 +727,7 @@ export function SaliDigiCom({
             <div className="max-w-sm">
               <h1
                 className="dc-hero-h1"
-                aria-label="L’agence qui façonne votre présence digitale."
+                aria-label={tr("L’agence qui façonne votre présence digitale.","The agency shaping your digital presence.")}
               >
                 <span className="dc-line-mask block" aria-hidden="true">
                   <span
@@ -722,7 +737,7 @@ export function SaliDigiCom({
                     className="dc-hero-line block"
                     style={{ transitionDelay: '0.16s' }}
                   >
-                    L’agence qui façonne
+                    {tr("L’agence qui façonne","The agency shaping")}
                   </span>
                 </span>
                 <span className="dc-line-mask block" aria-hidden="true">
@@ -733,13 +748,13 @@ export function SaliDigiCom({
                     className="dc-hero-line block"
                     style={{ transitionDelay: '0.24s' }}
                   >
-                    votre présence digitale.
+                    {tr("votre présence digitale.","your digital presence.")}
                   </span>
                 </span>
               </h1>
               <p
                 className="mt-3 text-[16px] leading-relaxed text-[#9a9a9a]"
-                aria-label="Plateformes web, identité visuelle et acquisition à Casablanca."
+                aria-label={tr("Plateformes web, identité visuelle et acquisition de clients.","Websites, brand design and customer acquisition.")}
               >
                 <span className="dc-line-mask block" aria-hidden="true">
                   <span
@@ -749,7 +764,7 @@ export function SaliDigiCom({
                     className="dc-hero-line block"
                     style={{ transitionDelay: '0.32s' }}
                   >
-                    Plateformes web, identité visuelle
+                    {tr("Plateformes web, identité visuelle","Websites, brand design")}
                   </span>
                 </span>
                 <span className="dc-line-mask block" aria-hidden="true">
@@ -760,7 +775,7 @@ export function SaliDigiCom({
                     className="dc-hero-line block"
                     style={{ transitionDelay: '0.40s' }}
                   >
-                    et acquisition à Casablanca.
+                    {tr("et acquisition de clients.","and customer acquisition.")}
                   </span>
                 </span>
               </p>
@@ -782,7 +797,7 @@ export function SaliDigiCom({
             <SplitLines
               as="p"
               className="dc-statement max-w-[34ch]"
-              lines={[
+              lines={en?['Our designers and developers','work together to shape your brand','on every screen.']:[
                 "Nous combinons l'esprit de création artistique",
                 "à la rigueur technique pour concevoir",
                 "des expériences numériques remarquables.",
@@ -790,7 +805,7 @@ export function SaliDigiCom({
             />
             <div>
               <MagneticCta
-                label="Simuler un site"
+                label={tr("Simuler un site","Plan a website")}
                 offsetY={statementCtaY}
                 onClick={() => onOpenQuestionnaire('website')}
               />
@@ -823,6 +838,7 @@ export function SaliDigiCom({
               >
                 <source src="/assets/sali-digicom-showreel.webm" type="video/webm" />
                 <source src="/assets/sali-digicom-showreel.mp4" type="video/mp4" />
+                <source src="/universe/web-apercu.mp4" type="video/mp4" />
               </video>
               <div className="dc-video-scrim" />
 
@@ -833,7 +849,7 @@ export function SaliDigiCom({
                   e.stopPropagation();
                   toggleShowreel();
                 }}
-                aria-label={isVideoPlaying ? 'Mettre la vidéo en pause' : 'Lancer la vidéo'}
+                aria-label={isVideoPlaying ? tr("Mettre la vidéo en pause","Pause video") : tr("Lancer la vidéo","Play video")}
                 className={`dc-video-diamond-btn hidden md:flex ${isVideoPlaying ? 'is-playing' : ''}`}
               >
                 <svg
@@ -853,7 +869,7 @@ export function SaliDigiCom({
                   <span className="dc-video-label-mask">
                     <span className="dc-video-label-track">
                       <span>Pause</span>
-                      <span>Lecture</span>
+                      <span>{tr("Lecture","Play")}</span>
                     </span>
                   </span>
                 </span>
@@ -864,10 +880,10 @@ export function SaliDigiCom({
             <div className="mt-6 flex flex-wrap items-center justify-between gap-6 px-2">
               <div>
                 <p className="text-base text-white font-bold">
-                  Studio SALI DigiCom, filiale digitale de SALI Capital Group
+                  {tr("Studio SALI DigiCom, filiale digitale de SALI Capital Group","SALI DigiCom, the digital studio of SALI Capital Group")}
                 </p>
                 <p className="text-sm text-[#B8C7DA] mt-0.5">
-                  Direction artistique, ingénierie front-end et stratégie d’acquisition unifiées.
+                  {tr("Direction artistique, ingénierie front-end et stratégie d’acquisition unifiées.","Art direction, web development and customer acquisition.")}
                 </p>
               </div>
               <button
@@ -877,7 +893,7 @@ export function SaliDigiCom({
               >
                 <span className="dc-pill-btn-fill" />
                 <span className="dc-pill-btn-content">
-                  <span>Demander un devis</span>
+                  <span>{tr("Demander un devis","Request a quote")}</span>
                 </span>
               </button>
             </div>
@@ -918,25 +934,25 @@ export function SaliDigiCom({
       <section id="poles" ref={tunnelSecRef} className="dc-tunnel-section bg-[#1C2C46]">
         {/* Desktop Pinned 3D Z-Corridor (>= 1024px) */}
         <div className="dc-tunnel-sticky relative overflow-hidden">
-          {/* Titre du projet actif sur le côté droit (conforme au modèle Digital Cover) */}
-          <div className="pf-hud pointer-events-none" style={{opacity:isAllProjectsPassed?0:1}}>
-            <div className="text-[26px] lg:text-[32px] font-extrabold text-white tracking-tight drop-shadow-md">
-              {PORTFOLIO_PROJECTS[activePoleIndex]?.title}
+          <div className="pf-hud" style={{opacity:isAllProjectsPassed?0:1,visibility:isAllProjectsPassed?'hidden':'visible'}}>
+            <div className="pf-hud-title" key={activePole.id}>
+              <div className="pf-hud-index"><span>0{activePoleIndex+1}</span><i/>0{POLES.length}</div>
+              <div className="pf-hud-type">{activePole.tag}</div>
+              <h2>{activePole.title}</h2>
+              <p>{activePole.summary}</p>
             </div>
-            <div className="text-[11px] uppercase tracking-[0.2em] text-[#1D9878] font-bold mt-1">
-              {PORTFOLIO_PROJECTS[activePoleIndex]?.categoryLabel}
-            </div>
+            <button className="project-link" onClick={()=>handleOpenProject(activePole.project)}>{tr(tr("Voir le projet","View project"),'View project')} <ArrowUpRight/></button>
           </div>
 
           {/* 3D Perspective Stage */}
-          <div className="dc-tunnel-stage" aria-label="Galerie 3D des réalisations SALI DigiCom">
+          <div className="dc-tunnel-stage" aria-label={tr("Galerie 3D des réalisations SALI DigiCom","SALI DigiCom project gallery")}>
             {/* Bouton 2: Placé au centre géométrique de l'écran, en profondeur Z DERRIÈRE les planches de projets */}
             <div
               className={`dc-tunnel-center-behind-cta transition-opacity duration-700 ease-out ${
                 isAllProjectsPassed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
             >
-              {isAllProjectsPassed && <MagneticPrismCta label="Tous les projets" ariaLabel="Voir toutes les réalisations" dashOffset={prismDashOffset} onClick={handleOpenAllProjects}/>}
+              {isAllProjectsPassed && <MagneticPrismCta label={tr("Tous les projets","All work")} ariaLabel={tr("Voir toutes les réalisations","View all projects")} dashOffset={prismDashOffset} onClick={handleOpenAllProjects}/>}
             </div>
 
             {/* Planches de projets en format portrait (z-index 20+ passant DEVANT Bouton 2) */}
@@ -969,7 +985,7 @@ export function SaliDigiCom({
                 }}
                 onClick={() => handleOpenProject(proj)}
                 className="dc-tunnel-plate group"
-                aria-label={`Étude de cas : ${proj.title}`}
+                aria-label={tr('Étude de cas · ','Case study · ')+proj.title}
               >
                 <div className="dc-tunnel-single-card">
                   <ProjectArt project={proj} />
@@ -986,7 +1002,7 @@ export function SaliDigiCom({
                 : 'opacity-100 pointer-events-auto translate-y-0'
             }`}
           >
-            {!isAllProjectsPassed && <MagneticPrismCta label="Voir le projet" ariaLabel={`Voir le projet ${PORTFOLIO_PROJECTS[activePoleIndex]?.title}`} dashOffset={prismDashOffset} onClick={()=>handleOpenProject(PORTFOLIO_PROJECTS[activePoleIndex])}/>}
+            {!isAllProjectsPassed && <MagneticPrismCta label={tr("Voir le projet","View project")} ariaLabel={tr('Voir le projet ','View project ')+PORTFOLIO_PROJECTS[activePoleIndex]?.title} dashOffset={prismDashOffset} onClick={()=>handleOpenProject(PORTFOLIO_PROJECTS[activePoleIndex])}/>}
           </div>
         </div>
 
@@ -994,9 +1010,9 @@ export function SaliDigiCom({
         <div className="dc-mobile-poles dc-container-inset">
           <div className="mb-10">
             <SuptitleTag label="Portfolio" />
-            <h2 className="dc-h2">Nos réalisations</h2>
+            <h2 className="dc-h2">{tr("Nos réalisations","Our work")}</h2>
             <p className="text-[15px] text-[#B8C7DA] mt-3 max-w-[42ch]">
-              Sites web, identités visuelles et publications pour les réseaux sociaux.
+              {tr("Sites web, identités visuelles et publications pour les réseaux sociaux.","Websites, brand identities and social media posts.")}
             </p>
           </div>
 
@@ -1025,7 +1041,7 @@ export function SaliDigiCom({
                     {proj.excerpt}
                   </p>
                   <div className="mt-4 flex items-center justify-between text-xs text-[#1D9878] font-semibold">
-                    <span>Explorer l'étude</span>
+                    <span>{tr("Explorer l'étude","Explore project")}</span>
                     <span>→</span>
                   </div>
                 </div>
@@ -1039,7 +1055,7 @@ export function SaliDigiCom({
               onClick={handleOpenAllProjects}
               className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#131F33] hover:bg-[#1D9878] text-white border border-[#243757] hover:border-[#1D9878] font-bold text-sm tracking-wide transition-all shadow-lg"
             >
-              <span>Découvrir toutes nos réalisations</span>
+              <span>{tr("Découvrir toutes nos réalisations","View all projects")}</span>
               <span className="w-2 h-2 rotate-45 bg-[#1D9878]" />
             </button>
           </div>
@@ -1052,10 +1068,10 @@ export function SaliDigiCom({
       <section id="confiance" className="py-24 bg-[#1C2C46]">
         <div className="dc-container-inset">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <SuptitleTag label="Partenariats & Références" />
-            <h2 className="dc-h2 mt-3">Ils nous font confiance</h2>
+            <SuptitleTag label={tr("Partenariats & Références","Our clients")} />
+            <h2 className="dc-h2 mt-3">{tr("Ils nous font confiance","Brands we work with")}</h2>
             <p className="text-sm md:text-base text-[#B8C7DA] mt-3">
-              Des entreprises d'envergure qui confient leur présence digitale, leurs plateformes et leur image de marque à SALI DigiCom.
+              {tr("Des entreprises d'envergure qui confient leur présence digitale, leurs plateformes et leur image de marque à SALI DigiCom.","We help these companies develop their brands, websites and social media presence.")}
             </p>
           </div>
 
@@ -1139,8 +1155,8 @@ export function SaliDigiCom({
 
             {/* Right borderless typographic list with sibling dimming & accordion reveal */}
             <div>
-              <div className="dc-step-label"><SuptitleTag label="Savoir-faire" /><span aria-hidden="true">0{activeExpertise+1} / 0{EXPERTISES.length}</span></div>
-              <SplitLines as="h2" className="dc-h2" lines={['Nos expertises']} />
+              <div className="dc-step-label"><SuptitleTag label={tr("Savoir-faire","What we do")} /><span aria-hidden="true">0{activeExpertise+1} / 0{EXPERTISES.length}</span></div>
+              <SplitLines as="h2" className="dc-h2" lines={[tr("Nos expertises","Our expertise")]} />
 
               <div className="dc-service-list">
                 {EXPERTISES.map((item, idx) => {
@@ -1183,7 +1199,7 @@ export function SaliDigiCom({
         </div>
         </div>
         <div className="dc-container-inset">
-          <div className="dc-step-cta"><MagneticCta label="Démarrer un projet" onClick={()=>onOpenQuestionnaire('website')}/></div>
+          <div className="dc-step-cta"><MagneticCta label={tr("Démarrer un projet","Start a project")} onClick={scrollToContactDirect}/></div>
           {/* Hollow Stroked Key Figures (.b-skf — chunk-842.js staggered char rise + parallax) */}
           <div ref={skfWrap.ref} className="dc-skf-grid">
             <div
@@ -1198,10 +1214,10 @@ export function SaliDigiCom({
               <SplitLines
                 as="p"
                 className="text-[16px] text-white"
-                lines={['Pôles complémentaires intégrés au studio']}
+                lines={[tr("Pôles complémentaires intégrés au studio","Services under one roof")]}
               />
               <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                Web, identité de marque, visibilité, automatisation et Pop Card.
+                {tr("Web, identité de marque, visibilité, automatisation et Pop Card.","Web, branding, visibility, automation and Pop Card.")}
               </p>
             </div>
 
@@ -1217,10 +1233,10 @@ export function SaliDigiCom({
               <SplitLines
                 as="p"
                 className="text-[16px] text-white"
-                lines={['Architectures conçues sur mesure']}
+                lines={[tr("Architectures conçues sur mesure","Custom web design")]}
               />
               <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                Aucun gabarit générique : chaque interface et chaque tunnel sont calibrés pour vos objectifs.
+                {tr("Aucun gabarit générique : chaque interface et chaque tunnel sont calibrés pour vos objectifs.","We design every interface and customer journey around your goals.")}
               </p>
             </div>
 
@@ -1236,10 +1252,10 @@ export function SaliDigiCom({
               <SplitLines
                 as="p"
                 className="text-[16px] text-white"
-                lines={['Délai maximal de premier retour']}
+                lines={[tr("Délai maximal de premier retour","Initial response time")]}
               />
               <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                Analyse rapide de votre cahier des charges et proposition d’accompagnement structurée.
+                {tr("Analyse rapide de votre cahier des charges et proposition d’accompagnement structurée.","We review your brief and propose a plan of action.")}
               </p>
             </div>
           </div>
@@ -1253,16 +1269,16 @@ export function SaliDigiCom({
         <div className="dc-container-inset">
           <div>
             <SuptitleTag label="Contact" />
-            <SplitLines as="h2" className="dc-h2" lines={['Que recherchez-vous ?']} />
+            <SplitLines as="h2" className="dc-h2" lines={[tr("Que recherchez-vous ?","How can we help?")]} />
 
-            <div className="dc-choices-list" role="radiogroup" aria-label="Type de demande">
+            <div className="dc-choices-list" role="group" aria-label={tr("Type de demande","Enquiry type")}>
               <button
                 type="button"
                 onClick={() => handleChoiceSelect('website')}
                 className={`dc-choice-btn ${selectedChoice === 'website' ? 'is-selected' : ''}`}
               >
                 <span className="dc-choice-diamond" aria-hidden="true" />
-                <span>Démarrer mon projet Web</span>
+                <span>{tr("Démarrer mon projet Web","Start my website")}</span>
               </button>
 
               <button
@@ -1271,31 +1287,33 @@ export function SaliDigiCom({
                 className={`dc-choice-btn ${selectedChoice === 'community' ? 'is-selected' : ''}`}
               >
                 <span className="dc-choice-diamond" aria-hidden="true" />
-                <span>Démarrer mon projet Social Media</span>
+                <span>{tr("Démarrer mon projet Social Media","Plan my social media")}</span>
               </button>
 
+              <button type="button" className="dc-choice-btn" onClick={()=>onOpenQuestionnaire("branding")}><span className="dc-choice-diamond"/>{tr("Créer mon identité de marque","Create my brand identity")}</button>
+              <button type="button" className="dc-choice-btn" onClick={()=>handleOpenService('popcard')}><span className="dc-choice-diamond"/>{tr("Créer ma Pop Card","Create my Pop Card")}</button>
               <button
                 type="button"
                 onClick={() => setSelectedChoice('direct')}
                 className={`dc-choice-btn ${selectedChoice === 'direct' ? 'is-selected' : ''}`}
               >
                 <span className="dc-choice-diamond" aria-hidden="true" />
-                <span>Écrire directement au studio</span>
+                <span>{tr("Écrire directement au studio","Contact the studio")}</span>
               </button>
             </div>
 
             {/* Direct Pure-Monochrome Studio Brief Form (POST /api/send-email) */}
-            <form onSubmit={handleDirectSubmit} className="dc-direct-form" noValidate>
+            <form onSubmit={handleDirectSubmit} className="dc-direct-form">
               <div className="dc-field-grid">
                 <div className="dc-field-wrap">
                   <label htmlFor="dc-name" className="sr-only">
-                    Votre nom complet
+                    {tr("Votre nom complet","Your full name")}
                   </label>
                   <input
                     id="dc-name"
                     type="text"
                     required
-                    placeholder="Votre nom complet *"
+                    placeholder={tr("Votre nom complet *","Your full name *")}
                     value={contactForm.name}
                     onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))}
                     className="dc-input"
@@ -1305,13 +1323,13 @@ export function SaliDigiCom({
 
                 <div className="dc-field-wrap">
                   <label htmlFor="dc-email" className="sr-only">
-                    Adresse e-mail professionnelle
+                    {tr("Adresse e-mail professionnelle","Business email")}
                   </label>
                   <input
                     id="dc-email"
                     type="email"
                     required
-                    placeholder="Adresse e-mail *"
+                    placeholder={tr("Adresse e-mail *","Email address *")}
                     value={contactForm.email}
                     onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
                     className="dc-input"
@@ -1321,12 +1339,12 @@ export function SaliDigiCom({
 
                 <div className="dc-field-wrap">
                   <label htmlFor="dc-phone" className="sr-only">
-                    Numéro de téléphone ou WhatsApp
+                    {tr("Numéro de téléphone ou WhatsApp","Phone or WhatsApp")}
                   </label>
                   <input
                     id="dc-phone"
                     type="tel"
-                    placeholder="Téléphone / WhatsApp"
+                    placeholder={tr("Téléphone / WhatsApp","Phone / WhatsApp")}
                     value={contactForm.phone}
                     onChange={(e) => setContactForm((p) => ({ ...p, phone: e.target.value }))}
                     className="dc-input"
@@ -1336,12 +1354,12 @@ export function SaliDigiCom({
 
                 <div className="dc-field-wrap">
                   <label htmlFor="dc-company" className="sr-only">
-                    Société ou organisation
+                    {tr("Société ou organisation","Company or organisation")}
                   </label>
                   <input
                     id="dc-company"
                     type="text"
-                    placeholder="Entreprise ou marque"
+                    placeholder={tr("Entreprise ou marque","Company or brand")}
                     value={contactForm.company}
                     onChange={(e) => setContactForm((p) => ({ ...p, company: e.target.value }))}
                     className="dc-input"
@@ -1352,13 +1370,13 @@ export function SaliDigiCom({
 
               <div className="mt-7 dc-field-wrap">
                 <label htmlFor="dc-message" className="sr-only">
-                  Décrivez votre projet
+                  {tr("Décrivez votre projet","About your project")}
                 </label>
                 <textarea
                   id="dc-message"
                   rows={3}
                   required
-                  placeholder="Décrivez votre projet, vos objectifs et l’échéance souhaitée *"
+                  placeholder={tr("Décrivez votre projet, vos objectifs et l’échéance souhaitée *","Tell us about your project, goals and timeline *")}
                   value={contactForm.message}
                   onChange={(e) => setContactForm((p) => ({ ...p, message: e.target.value }))}
                   className="dc-textarea"
@@ -1379,12 +1397,12 @@ export function SaliDigiCom({
 
               <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
                 <p className="text-[16px] text-[#9a9a9a] max-w-[36ch]">
-                  Besoin d’un devis guidé étape par étape ? Sélectionnez l'une des démarches ci-dessus ou contactez directement notre studio.
+                  {tr("Besoin d’un devis guidé étape par étape ? Sélectionnez l'une des démarches ci-dessus ou contactez directement notre studio.","Choose a service above for a guided quote or contact the studio directly.")}
                 </p>
                 <MagneticCta
                   type="submit"
                   disabled={contactSending}
-                  label={contactSending ? 'Envoi...' : 'Envoyer le brief'}
+                  label={staticPreview?tr('Préparer mon e-mail','Draft email'):contactSending ? tr("Envoi...","Sending…") : tr("Envoyer le brief","Send brief")}
                 />
               </div>
             </form>
@@ -1399,7 +1417,7 @@ export function SaliDigiCom({
         <div className="dc-container-inset relative z-10">
           <div className="dc-footer-grid">
             <div>
-              <p className="text-[18px] text-white mb-2">Où nous trouver</p>
+              <p className="text-[18px] text-white mb-2">{tr("Où nous trouver","Find us")}</p>
               <a
                 ref={cityLinkRef}
                 href="mailto:contact@sali-digicom.com"
@@ -1433,7 +1451,7 @@ export function SaliDigiCom({
               >
                 contact@sali-digicom.com
               </a>
-              <p className="text-[#B8C7DA]">Casablanca, Maroc</p>
+              <p className="text-[#B8C7DA]">{tr("Casablanca, Maroc","Casablanca, Morocco")}</p>
               <div className="mt-2">
                 <a
                   href="https://salicapitalgroup.com"
@@ -1456,14 +1474,14 @@ export function SaliDigiCom({
           </div>
 
           <div className="dc-footer-bottom text-[16px] text-[#9a9a9a]">
-            <p>© {new Date().getFullYear()} SALI DigiCom. Tous droits réservés.</p>
+            <p>© {new Date().getFullYear()} SALI DigiCom. {tr("Tous droits réservés.","All rights reserved.")}</p>
           </div>
         </div>
 
         {/* Floating Cursor-Following Monochrome Casablanca Studio Card (Q.prototype) */}
         <div ref={cityCardRef} className="dc-city-preview" aria-hidden="true">
           <img
-            src="/assets/perth-au-elizabeth-quay-bridge-2019-0375.jpg"
+            src="/universe/globe.webp"
             alt=""
           />
           <span className="dc-city-preview-caption">Studio Casablanca</span>

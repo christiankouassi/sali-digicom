@@ -1,6 +1,6 @@
 import { PopCardServicePage } from './pages/PopCardServicePage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import WebGLPrism from './components/WebGLPrism';
+import {tr,en,switchLanguage} from './locale';
 import { SaliDigiCom } from './components/SaliDigiCom';
 import Logo from './components/Logo';
 import {
@@ -17,6 +17,7 @@ import { Globe, Share2, Sparkles, FolderKanban } from 'lucide-react';
 
 function AppContent() {
   const { route, navigate } = useRouter();
+  const [menuIndex, setMenuIndex]=useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
   const [digicomCurrentSection, setDigicomCurrentSection] = useState(0);
@@ -39,7 +40,7 @@ function AppContent() {
 
   useEffect(() => {
     if (route.type === 'home') {
-      document.title = 'SALI DigiCom | Agence de Marketing & Communication Digitale';
+      document.title = en ? 'SALI DigiCom | Digital marketing and communications' : 'SALI DigiCom | Agence de Marketing & Communication Digitale';
     }
   }, [route.type]);
 
@@ -234,11 +235,17 @@ function AppContent() {
   const formattedPct = `${loaderPct < 10 ? `0${loaderPct}` : loaderPct}%`;
   const pctChars = formattedPct.split('');
 
+  const menuInfo = [
+    tr("Sites web, identité de marque, stratégie, automatisation et Pop Card. Découvrez les cinq métiers du studio.","Explore the studio’s five services, from web design and brand identity to automation and Pop Card."),
+    tr("De la première esquisse au projet livré, explorez les choix de conception derrière sept réalisations.","Explore seven selected projects and the design decisions behind them."),
+    tr("Découvrez en images le travail de l’équipe SALI DigiCom, filiale digitale de SALI Capital Group.","Meet SALI DigiCom, the digital studio of SALI Capital Group."),
+    tr("Un projet en tête ? Présentez votre activité, vos objectifs et vos délais à notre équipe.","Tell us what you do, what you want to achieve and when you need it.")
+  ];
   const menuItems = [
-    { label: 'Expertises', id: 'expertises', idx: 2 },
-    { label: 'Nos réalisations', id: 'poles', idx: 1 },
-    { label: 'Le studio', id: 'atelier', idx: 3 },
-    { label: 'Nous contacter', id: 'contact', idx: 4 },
+    { label: tr("Expertises","Expertise"), id: 'expertises', idx: 2 },
+    { label: tr("Nos réalisations","Our work"), id: 'poles', idx: 1 },
+    { label: tr("Le studio","Studio"), id: 'atelier', idx: 3 },
+    { label: tr("Nous contacter","Contact"), id: 'contact', idx: 4 },
   ];
 
   return (
@@ -279,9 +286,6 @@ function AppContent() {
         </div>
       </div>
 
-      {/* 3D WebGL Monogram SD */}
-      <WebGLPrism menuOpen={isMenuOpen} isReady={isReady} />
-
       {/* Fixed Two-Corner Header */}
       <header className="dc-header">
         <div className="dc-container dc-header-row">
@@ -289,7 +293,7 @@ function AppContent() {
           <button
             type="button"
             onClick={() => scrollToId('intro', 0, isMenuOpen)}
-            aria-label="Retour en haut SALI DigiCom"
+            aria-label={tr("Retour en haut SALI DigiCom","Back to top")}
             className="dc-logo-btn group"
           >
             <Logo
@@ -299,13 +303,17 @@ function AppContent() {
             />
           </button>
 
-          {/* Right: Menu Toggle */}
+          <div className="studio-nav">
+            <button onClick={()=>handleNavigateWithCurtain('/services/popcard')} className="studio-card">Pop Card</button>
+            <a className="studio-account" href="https://sali-popcard.netlify.app/connexion">{tr('Espace client','Client login')}</a>
+            <button onClick={switchLanguage} aria-label={tr("Switch to English","Passer au français")}>{en?'FR':'EN'}</button>
+          </div>
           <button
             id="burger-toggle"
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-expanded={isMenuOpen}
-            aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={isMenuOpen ? tr("Fermer le menu","Close menu") : tr("Ouvrir le menu","Open menu")}
             className={`dc-menu-toggler ${isMenuOpen ? 'is-open' : ''} ${
               isHeaderScrolled && !isMenuOpen ? 'is-scrolled' : ''
             }`}
@@ -314,7 +322,7 @@ function AppContent() {
               <span className="dc-menu-label-track">
                 <span>Menu</span>
                 <span aria-hidden="true">&nbsp;</span>
-                <span>Fermer</span>
+                <span>{tr("Fermer","Close")}</span>
               </span>
             </span>
             <span className="dc-menu-diamond" aria-hidden="true">
@@ -338,16 +346,16 @@ function AppContent() {
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation principale SALI DigiCom"
+        aria-label={tr("Navigation principale SALI DigiCom","SALI DigiCom main navigation")}
         className={`dc-menu-overlay ${isMenuOpen ? 'is-open' : ''}`}
       >
-        <div className="dc-container-inset my-auto w-full">
+        <div className="dc-container-inset my-auto w-full studio-menu-grid">
           <nav className="dc-menu-list" aria-label="Sections">
             {menuItems.map((item, i) => (
               <div key={item.id} className="dc-menu-item-mask">
                 <button
                   type="button"
-                  onClick={() => scrollToId(item.id, item.idx, true)}
+                  onMouseEnter={()=>setMenuIndex(i)} onFocus={()=>setMenuIndex(i)} onClick={() => scrollToId(item.id, item.idx, true)}
                   className="dc-menu-item"
                   style={{ transitionDelay: isMenuOpen ? `${(0.08 + i * 0.075).toFixed(3)}s` : '0s' }}
                 >
@@ -364,10 +372,19 @@ function AppContent() {
                 className="dc-menu-item text-[#1D9878] hover:text-white flex items-center gap-3 text-2xl sm:text-3xl"
               >
                 <FolderKanban className="w-6 h-6 sm:w-8 sm:h-8" />
-                <span>Voir toutes nos réalisations</span>
+                <span>{tr("Voir toutes nos réalisations","View all projects")}</span>
               </button>
             </div>
+            <div className="menu-shortcuts">
+              <button onClick={()=>handleNavigateWithCurtain('/services/popcard')}>Pop Card ↗</button>
+              <a href="https://sali-popcard.netlify.app/connexion">{tr("Mon espace client","Client login")} ↗</a>
+            </div>
           </nav>
+          <aside className="studio-aside" key={menuIndex}>
+            <div className="pf-hud-index"><span>0{menuIndex+1}</span><i/>04</div>
+            <p>{menuInfo[menuIndex]}</p>
+            <a href="mailto:contact@sali-digicom.com">contact@sali-digicom.com</a>
+          </aside>
         </div>
 
         <div className="dc-container dc-menu-footer">
@@ -399,7 +416,7 @@ function AppContent() {
               <span className="dc-pill-btn-fill" />
               <span className="dc-pill-btn-content">
                 <Globe className="w-3.5 h-3.5 text-[#1D9878]" />
-                <span>Création de Site Web</span>
+                <span>{tr("Création de Site Web","Web design")}</span>
               </span>
             </button>
 
@@ -423,7 +440,7 @@ function AppContent() {
               <span className="dc-pill-btn-fill" />
               <span className="dc-pill-btn-content">
                 <Sparkles className="w-3.5 h-3.5 text-[#1D9878]" />
-                <span>Identité Visuelle</span>
+                <span>{tr("Identité Visuelle","Brand identity")}</span>
               </span>
             </button>
           </div>

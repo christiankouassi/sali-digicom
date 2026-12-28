@@ -1,3 +1,4 @@
+import {tr, en} from '../locale';
 import React, { useEffect } from 'react';
 import QuestionnaireFlow, { QuestionnaireType } from '../components/QuestionnaireFlow';
 import Logo from '../components/Logo';
@@ -12,7 +13,8 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
   const { navigate } = useRouter();
 
   useEffect(() => {
-    if (type === 'website') {
+    if (en) document.title='Project brief · SALI DigiCom';
+    else if (type === 'website') {
       document.title = 'Création de Site Web — Questionnaire Stratégique | SALI DigiCom';
     } else if (type === 'community') {
       document.title = 'Community Management & Réseaux — Questionnaire Stratégique | SALI DigiCom';
@@ -42,7 +44,7 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
               type="button"
               onClick={() => navigate('/')}
               className="group focus:outline-none bg-transparent border-0 p-0 cursor-pointer"
-              aria-label="Accueil SALI DigiCom"
+              aria-label={tr("Accueil SALI DigiCom","SALI DigiCom home")}
             >
               <Logo
                 variant="digicom"
@@ -52,7 +54,7 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
             </button>
             <span className="hidden sm:inline-block h-4 w-px bg-[#283D60]" />
             <span className="hidden sm:inline-block text-[13px] tracking-wider uppercase text-[#1D9878] font-semibold">
-              Cadrage Projet &amp; Devis
+              {tr("Cadrage Projet &amp; Devis","Project brief and quote")}
             </span>
           </div>
 
@@ -63,7 +65,7 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
               className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#243757] hover:border-[#1D9878] bg-[#131F33]/80 hover:bg-[#1D9878]/10 text-xs font-semibold text-[#B8C7DA] hover:text-white transition-all cursor-pointer"
             >
               <FolderKanban className="w-3.5 h-3.5 text-[#1D9878]" />
-              <span>Voir nos réalisations</span>
+              <span>{tr("Voir nos réalisations","Our work")}</span>
             </button>
 
             <button
@@ -72,7 +74,7 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
               className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-[#243757] hover:border-[#1D9878] bg-[#131F33]/80 hover:bg-[#1D9878]/10 text-xs font-semibold text-[#B8C7DA] hover:text-white transition-all cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Accueil</span>
+              <span>{tr("Accueil","Home")}</span>
             </button>
           </div>
         </div>
@@ -92,10 +94,11 @@ export function QuestionnairePage({ type }: QuestionnairePageProps) {
       {/* Footer */}
       <footer className="border-t border-[#243757] py-6 text-center text-xs text-[#B8C7DA]">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} SALI DigiCom — Agence de Marketing &amp; Communication Digitale.</p>
-          <p>Toutes les données sont protégées par le secret professionnel et traitées sous 24h.</p>
+          <p>© {new Date().getFullYear()} SALI DigiCom</p>
+          <p>{tr("Toutes les données sont protégées par le secret professionnel et traitées sous 24h.","Your answers are confidential.")}</p>
         </div>
       </footer>
     </div>
   );
 }
+
