@@ -26,7 +26,9 @@ export const handler = async (event, context) => {
   }
 
   try {
-    const data = JSON.parse(event.body || '{}');
+    const data = JSON.parse(event.body || '{}', (_, value) => typeof value === 'string'
+      ? value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+      : value);
     const { formType, clientInfo, responses, company, message } = data;
     const recipientEmail = process.env.FORM_RECIPIENT_EMAIL || 'contact@sali-digicom.com';
     const now = new Date().toLocaleString('fr-FR', { timeZone: 'UTC' });
@@ -111,10 +113,10 @@ export const handler = async (event, context) => {
         </div>
       `;
     } else {
-      clientName = data.name || 'Prospect';
-      clientEmail = data.email || '';
-      emailTitle = `Nouveau Message de Contact - ${data.company || clientName}`;
-      emailHtml = `<p>Nom: ${clientName}<br/>Email: ${clientEmail}<br/>Message: ${message || ''}</p>`;
+      clientName = clientInfo?.name || data.name || 'Prospect';
+      clientEmail = clientInfo?.email || data.email || '';
+      emailTitle = `SALI DigiCom - ${formType || 'Contact'} - ${clientName}`;
+      emailHtml = `<p>Nom: ${clientName}<br/>Email: ${clientEmail}<br/>Entreprise: ${clientInfo?.company || company || ''}<br/>Téléphone: ${clientInfo?.phone || ''}<br/>Message: ${String(message || '').replaceAll('\n','<br/>')}</p>`;
     }
 
     // Try sending if SMTP is available
@@ -131,16 +133,14 @@ export const handler = async (event, context) => {
 
       await transporter.sendMail({
         from: `"Formulaire SALI DigiCom" <noreply@sali-digicom.com>`,
-        replyTo: clientEmail || undefined,
+        replyTo: /^[^\s@,;<>]+@[^\s@,;<>]+$/.test(clientEmail) ? clientEmail : undefined,
         to: recipientEmail,
         subject: emailTitle,
         html: emailHtml
       });
       console.log('Email sent successfully via Netlify serverless function.');
     } else {
-      console.log('[Netlify Function Simulation] Email received:');
-      console.log('Title:', emailTitle);
-      console.log('Client:', clientName, clientEmail);
+      return { statusCode: 503, headers, body: JSON.stringify({code:'SMTP_UNCONFIGURED'}) };
     }
 
     return {
@@ -150,11 +150,11 @@ export const handler = async (event, context) => {
     };
 
   } catch (err) {
-    console.error('Serverless function error:', err);
+
     return {
       statusCode: 500,
       headers,
-      body: JSON.stringify({ error: 'Erreur lors du traitement du formulaire.', details: err.message })
+      body: JSON.stringify({ error: 'Erreur lors du traitement du formulaire.' })
     };
   }
 };

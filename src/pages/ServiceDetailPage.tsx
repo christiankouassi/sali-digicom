@@ -1,3 +1,5 @@
+import {ServiceBrief} from '../components/ServiceBrief';
+import {ProjectTunnel} from '../components/ProjectTunnel';
 import {switchLanguage} from '../locale';
 import React,{useEffect} from 'react';
 import {ArrowLeft, ArrowUpRight} from 'lucide-react';
@@ -11,7 +13,7 @@ import {tr} from '../locale';
 
 const offers:Record<string,{name:string,lead:string,route:string,items:[string,string][]}>={
  web:{
-  name:tr('Conception & développement','Design & development'),
+  name:tr('Création de sites web','Website design & development'),
   lead:tr('Un site de conciergerie doit donner envie de visiter un appartement. Un courtier doit pouvoir recevoir une demande de devis. Nous partons de cette action pour dessiner le parcours de vos visiteurs.','A guest wants to explore an apartment. An insurance customer wants a quote. We start with that action and work backwards to design a clear path through your site.'),
   route:'/creation-de-site-web',
   items:[
@@ -31,7 +33,7 @@ const offers:Record<string,{name:string,lead:string,route:string,items:[string,s
    [tr('Applications','Brand applications'),tr('Nous déclinons la charte sur vos cartes, présentations, brochures, signatures et publications.','We apply the system to cards, presentations, brochures, signatures and social posts.')]
   ]},
  'social-media':{
-  name:tr('Stratégie & visibilité','Strategy & visibility'),
+  name:tr('Community management','Social media management'),
   lead:tr('Expliquer une franchise d’assurance ou présenter un programme immobilier demande des formats différents. Nous choisissons avec vous les sujets, les images et le rythme de publication.','Explaining an insurance deductible and presenting a property development call for different formats. Together we select the topics, visuals and publishing schedule.'),
   route:'/community-management',
   items:[
@@ -59,7 +61,7 @@ export function ServiceDetailPage({slug,onNavigateWithCurtain}:{slug:string;onNa
  const service=SERVICES_CATALOG[slug]||SERVICES_CATALOG.web;
  const examples=PORTFOLIO_PROJECTS.filter(p=>service.relatedProjectIds.includes(p.slug)||service.relatedProjectIds.includes(p.id));
  useEffect(()=>{document.title=offer.name+' | SALI DigiCom'},[offer]);
- const start=()=>{if(offer.route.startsWith('/#')) location.assign(offer.route); else go(offer.route)};
+ const start=()=>document.querySelector('#demande')?.scrollIntoView({behavior:'instant'});
  return <main className="pf-page offer">
    <header className="pf-nav">
      <button aria-label={tr("Accueil","Home")} onClick={()=>go('/')}><Logo className="pf-logo"/></button>
@@ -67,24 +69,25 @@ export function ServiceDetailPage({slug,onNavigateWithCurtain}:{slug:string;onNa
      <a className="dc-pill-btn" href="/#expertises"><ArrowLeft size={16}/>{tr('Savoir-faire','Expertise')}</a>
    </header>
    <section className="pf-wrap offer-hero">
-    <div><div className="pf-meta">{service.categoryNumber} / 05 &nbsp; · &nbsp; SALI DigiCom</div>
+    <div><div className="pf-meta">SALI DigiCom</div>
       <h1>{offer.name}<span>.</span></h1><p>{offer.lead}</p>
       <button className="project-link" onClick={start}>{tr('Démarrer un projet','Start a project')}<ArrowUpRight/></button>
     </div>
-    {slug==='ia-solutions'?<img className="offer-photo" src="/universe/ai-automation-v2.webp" alt=""/>:slug==='branding'?<img className="offer-photo brand-sheet" src={service.heroImage} alt=""/>:<ProjectArt project={examples[0]}/>}
+    <img className="offer-photo full-screen" src={slug==='ia-solutions'?'/media/imtiaz-mobile.jpg':slug==='branding'?'/media/guide-capassur.jpg':slug==='social-media'?'/portfolio/axeon/axeon-carousel-01.jpg':'/portfolio/websites/gueliz-mobile.jpg'} alt={offer.name}/>
    </section>
    <div className="pf-wrap">
      <section className="offer-list">
        <h2>{tr('Notre approche','Our approach')}</h2>
-       <div>{offer.items.map(([title,desc],index)=><article key={title}><span>0{index+1}</span><div><h3>{title}</h3><p>{desc}</p></div></article>)}</div>
+       <div>{offer.items.map(([title,desc],index)=><article key={title}><div><h3>{title}</h3><p>{desc}</p></div></article>)}</div>
      </section>
      <section className="offer-projects">
-       <h2>{slug==='ia-solutions'?tr('Parcours web associés','Related web projects'):tr('Réalisations','Selected work')}</h2>
-       <div className="pf-cards">{examples.map(p=><button className="pf-tile" key={p.slug} onClick={()=>navigate('/projet/'+p.slug)}>
-        <ProjectArt project={p}/><span className="pf-meta">{p.categoryLabel}</span><strong>{p.title}<ArrowUpRight/></strong>
-       </button>)}</div>
+       <h2>{tr('Nos réalisations','Our work')}</h2>
+       {slug==='ia-solutions'&&<p>{tr('Chez Imtiaz Taamine, le visiteur choisit son assurance et pose sa question. L’assistant recueille les premiers éléments de la demande de devis sur WhatsApp. Le cabinet peut alors reprendre l’échange.','At Imtiaz Taamine, visitors choose an insurance category and ask a question. The assistant collects the initial quote details on WhatsApp so the broker can take over.')}</p>}
+       {slug==='social-media'&&<a className="project-link" href="https://www.instagram.com/p/DhSxPd9DY90/" target="_blank" rel="noopener noreferrer">{tr('Voir la publication Gueliz Properties','See the Gueliz Properties post')} <ArrowUpRight/></a>}
      </section>
-     <div className="pf-study"><button className="dc-pill-btn" onClick={()=>go('/projets')}>{tr('Toutes les réalisations','All projects')}</button><MagneticCta label={tr('Parlons de votre projet','Discuss your project')} onClick={start}/></div>
    </div>
+   <ProjectTunnel projects={examples.filter(p=>slug!=='social-media'||p.id!=='gueliz-properties')} open={p=>navigate('/projet/'+p.slug)} all={()=>go('/projets')}/>
+   <ServiceBrief slug={slug} name={offer.name}/>
+   {offer.route.startsWith('/#')?null:<div className="pf-wrap"><a href={offer.route} className="project-link">{tr('Remplir le questionnaire détaillé','Complete the detailed questionnaire')}<ArrowUpRight/></a></div>}
  </main>
 }

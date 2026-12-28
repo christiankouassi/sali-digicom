@@ -1,8 +1,10 @@
+import {searchPages} from '../data/searchPages';
 import { flushSync } from 'react-dom';
 import { syncProjectScroll } from '../components/MotionPrimitives';
 import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
 
 export type AppRoute =
+  | { type: 'client-space' }
   | { type: 'home' }
   | { type: 'questionnaire-web' }
   | { type: 'questionnaire-community' }
@@ -18,6 +20,7 @@ export function parseRoute(pathname: string): AppRoute {
   if (cleanPath === '' || cleanPath === '/') {
     return { type: 'home' };
   }
+  if(cleanPath==='/mon-espace') return {type:'client-space'};
   if (cleanPath === '/creation-de-site-web') {
     return { type: 'questionnaire-web' };
   }
@@ -75,6 +78,14 @@ export function RouterProvider({ children }: RouterProviderProps) {
   });
 
   const [route, setRoute] = useState<AppRoute>(() => parseRoute(pathname));
+
+  useEffect(()=>{
+    const key=pathname.replace(/^\/|\/$/g,'');
+    const seo=searchPages[key];
+    const link=document.querySelector<HTMLLinkElement>('link[rel=canonical]');
+    if(link)link.href=location.origin+'/'+(key?key+'/':'');
+    if(seo)document.querySelector('meta[name=description]')?.setAttribute('content',seo[1]);
+  },[pathname]);
 
   // Scope the shared element to the visible card (mobile and desktop coexist).
   const move = useCallback((path:string, y:number, slug?:string) => {
@@ -141,7 +152,7 @@ export function RouterProvider({ children }: RouterProviderProps) {
     else history.pushState({},'',path);
     setPathname(path);
     setRoute(target);
-    if(options?.scroll!==false) window.scrollTo({top:0,behavior:'instant'});
+    if(options?.scroll!==false){ window.scrollTo({top:0,behavior:'instant'}); syncProjectScroll(); }
   },[move]);
 
   return (

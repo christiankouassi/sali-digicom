@@ -1,7 +1,8 @@
+import {submitBrief} from '../utils/submitBrief';
 import {Universe} from './Universe';
 import {tr, en, staticPreview} from '../locale';
 import { useServiceSteps } from './useServiceSteps';
-import { ProjectArt } from './ProjectArt';
+import {ProjectTunnel} from './ProjectTunnel';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   MagneticCta,
@@ -47,20 +48,6 @@ interface PoleItem {
   project: PortfolioProject;
 }
 
-const POLES: PoleItem[] = PORTFOLIO_PROJECTS.map((proj) => ({
-  id: proj.id,
-  tag: proj.categoryLabel,
-  title: proj.title,
-  subtitle: `${proj.client} · ${proj.city}`,
-  summary: proj.excerpt,
-  deliverables: proj.deliverables,
-  image: proj.primaryImage,
-  imageAlt: proj.title,
-  ctaLabel: 'Découvrir l\'étude',
-  action: proj.category === 'web' ? 'website' : proj.category === 'community' ? 'community' : 'branding',
-  project: proj,
-}));
-
 const CLIENT_LOGOS = [
   { name: 'CAP Investment Solutions', logo: '/portfolio/logos/cap-white.png', sector: 'FinTech & Conseil · Dubaï / Casa', projectId: 'cap-investment' },
   { name: 'Gueliz Properties', logo: '/portfolio/logos/gueliz-white.png', sector: 'Immobilier de Luxe · Marrakech', projectId: 'gueliz-properties' },
@@ -71,9 +58,9 @@ const CLIENT_LOGOS = [
 
 const EXPERTISES = [
   {slug:'web', title:tr("Conception & développement","Design & development"), detail:tr("Du premier croquis à la mise en ligne, nous concevons des sites, des boutiques et des applications adaptés à vos clients.","From the first sketch to launch, we build websites, online stores and apps around the people who use them."), image:'/portfolio/websites/gueliz-mobile.jpg', alt:tr("Accueil du site Gueliz Properties","Gueliz Properties homepage")},
-  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/portfolio/branding/capassur-charte-logos.jpg', alt:tr("Déclinaisons du logo CAP’ASSUR","CAP’ASSUR logo variations")},
+  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/media/guide-capassur.jpg', alt:tr("Guide d’identité visuelle CAP’ASSUR","CAP’ASSUR brand guide")},
   {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/portfolio/axeon/axeon-carousel-01.jpg', alt:tr("Publication d’Axeon Media","Axeon Media social post")},
-  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/universe/ai-automation-v2.webp', alt:tr("Suivi automatisé des demandes","Automated enquiry tracking")},
+  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/media/imtiaz-mobile.jpg', alt:tr("Assistant de devis WhatsApp d’Imtiaz Taamine","Imtiaz Taamine WhatsApp quote assistant")},
   {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/portfolio/popcard/capassur.png', alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
 ];
 
@@ -126,16 +113,6 @@ export function SaliDigiCom({
   const sentenceRef = useRef<HTMLElement | null>(null);
   const sentenceLineRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
-  // 3D Z-space perspective tunnel gallery refs (chunk-500.js)
-  const tunnelSecRef = useRef<HTMLElement | null>(null);
-  const tunnelPlateRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const hoveredPoleRef = useRef<number | null>(null);
-  const activePoleRef = useRef<number>(0);
-  const [activePoleIndex, setActivePoleIndex] = useState(0);
-  const [isAllProjectsPassed, setIsAllProjectsPassed] = useState(false);
-  const isAllProjectsPassedRef = useRef(false);
-  const [poleSwitchDir, setPoleSwitchDir] = useState<1 | -1>(1);
-  const [prismDashOffset, setPrismDashOffset] = useState(340);
   const [inspectedPole, setInspectedPole] = useState<PoleItem | null>(null);
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
@@ -212,7 +189,7 @@ export function SaliDigiCom({
       } else {
         slide.style.zIndex = '1';
         slide.style.transform = 'translate3d(0, 102%, 0)';
-        img.style.transform = 'translate3d(0, -102%, 0) scale(1.2)';
+        img.style.transform = 'translate3d(0, -102%, 0) scale(1)';
       }
     });
   }, []);
@@ -228,13 +205,13 @@ export function SaliDigiCom({
     const outgoingImg = serviceImgRefs.current[prevIdx];
 
     if (incomingSlide && incomingImg && outgoingSlide && outgoingImg) {
-      // Park incoming slide at 100% * dir and inner img at -100% * dir scale(1.22)
+      // Park incoming slide at 100% * dir and inner img at -100% * dir scale(1)
       incomingSlide.style.transition = 'none';
       incomingImg.style.transition = 'none';
       incomingSlide.style.zIndex = '3';
       outgoingSlide.style.zIndex = '2';
       incomingSlide.style.transform = `translate3d(0, ${100 * dir}%, 0)`;
-      incomingImg.style.transform = `translate3d(0, ${-100 * dir}%, 0) scale(1.22)`;
+      incomingImg.style.transform = `translate3d(0, ${-100 * dir}%, 0) scale(1)`;
       void incomingSlide.offsetWidth;
 
       const ease = '0.82s cubic-bezier(0.23, 1, 0.32, 1)';
@@ -246,7 +223,7 @@ export function SaliDigiCom({
       incomingSlide.style.transform = 'translate3d(0, 0%, 0)';
       incomingImg.style.transform = 'translate3d(0, 0%, 0) scale(1)';
       outgoingSlide.style.transform = `translate3d(0, ${-100 * dir}%, 0)`;
-      outgoingImg.style.transform = `translate3d(0, ${100 * dir}%, 0) scale(1.08)`;
+      outgoingImg.style.transform = `translate3d(0, ${100 * dir}%, 0) scale(1)`;
     }
 
     prevExpertiseRef.current = nextIdx;
@@ -315,18 +292,18 @@ export function SaliDigiCom({
 
       // 1. HERO FULL OFF-SCREEN SPLIT & MASKED LINE EXIT (chunk-930.js)
       if (introRef.current && topWordRef.current && bottomWordRef.current) {
-        if (vw > 900 && !s.reducedMotion) {
+        if (!s.reducedMotion) {
           const rect = introRef.current.getBoundingClientRect();
           const dampedTop = rect.top + scrollLag;
           const span = Math.max(1, rect.height - vh);
           const hp = clamp(-dampedTop / span, 0, 1);
 
-          if (orbit) orbit.style.transform='translateX('+(-23*hp*hp)+'vw) scale('+(1+hp*.10)+')';
+          if (orbit) orbit.style.transform='translateX('+(vw>900?-23*hp*hp:0)+'vw) scale('+(1+hp*.10)+')';
           const leftExitDist = vw * 0.68 + 120;
           const rightExitDist = vw * 0.68 + 120;
 
           topWordRef.current.style.transform = `translate3d(${(-hp * leftExitDist).toFixed(1)}px, 0, 0)`;
-          bottomWordRef.current.style.transform = `translate3d(${(-hp * rightExitDist*.85).toFixed(1)}px, 0, 0)`;
+          bottomWordRef.current.style.transform = `translate3d(${(hp * rightExitDist*1.48).toFixed(1)}px, 0, 0)`;
 
           heroLineRefs.current.forEach((lineEl, i) => {
             if (!lineEl) return;
@@ -407,96 +384,6 @@ export function SaliDigiCom({
               lineEl.style.transform = 'translate3d(0, 0%, 0)';
             }
           });
-        }
-      }
-
-      // 5. PINNED 3D Z-SPACE PERSPECTIVE TUNNEL GALLERY (chunk-500.js)
-      if (tunnelSecRef.current) {
-        const tr = tunnelSecRef.current.getBoundingClientRect();
-        const dampedTop = tr.top + (isDesktop ? scrollLag : 0);
-        if (!s.reducedMotion) {
-          const span = Math.max(1, tr.height - vh);
-          const gp = clamp(-dampedTop / span, 0, 1);
-
-          // Scrub PrismCTA strokeDashoffset 481 -> 0 (chunk-500 progress)
-          const strokeProg = clamp(gp / 0.94, 0, 1);
-          const nextDash = Math.round(481 * (1 - strokeProg));
-          if (nextDash !== lastDash) {
-            lastDash = nextDash;
-            setPrismDashOffset(nextDash);
-          }
-
-          // Keep the last card in view before revealing the index.
-          const spacingZ = 750;
-          const cameraZ = -150 + gp * ((PORTFOLIO_PROJECTS.length - 1) * spacingZ + 950);
-          const allPassed = cameraZ >= (PORTFOLIO_PROJECTS.length - 1) * spacingZ + 370;
-          if (allPassed !== isAllProjectsPassedRef.current) {
-            isAllProjectsPassedRef.current = allPassed;
-            setIsAllProjectsPassed(allPassed);
-          }
-
-          const waveBendX = clamp(s.velocity * 0.075, -8.5, 8.5);
-          const cursorParX = s.normX * -14;
-          const cursorParY = s.normY * 10;
-
-          let closestIdx = 0;
-          let closestDist = Infinity;
-
-          tunnelPlateRefs.current.forEach((plateEl, idx) => {
-            if (!plateEl) return;
-            const baseZ = -idx * spacingZ;
-            const relZ = baseZ + cameraZ; // negative = ahead in tunnel, positive = passing camera
-
-            const distToFocus = Math.abs(relZ + (isDesktop ? 155 : 60));
-            if (distToFocus < closestDist) {
-              closestDist = distToFocus;
-              closestIdx = idx;
-            }
-
-            const sideSign = idx % 2 === 0 ? -1 : 1;
-            const posX = isDesktop ? (sideSign * .04 - .192) * vw + cursorParX + sideSign * vw * .127 * clamp(-relZ/spacingZ,0,1) :
-              sideSign * vw * (0.055 + 0.42 * clamp(-relZ / spacingZ,0,1));
-            const posY = isDesktop ? -relZ * 0.065 + 18 + cursorParY : vh * 0.025 - relZ * 0.026;
-
-            // Smooth emergence out of deep darkness & fade past camera
-            let alpha = 1;
-            if (relZ < -550) {
-              alpha = clamp((relZ + 2100) / 1550, 0, 1);
-            } else if (relZ > 240) {
-              alpha = clamp(1 - (relZ - 240) / 360, 0, 1);
-            }
-
-            if (isDesktop) {
-              alpha=clamp((relZ+1300)/1040,0,1)*clamp((455-relZ)/330,0,1);
-            } else {
-              alpha = Math.min(clamp((relZ+1220)/980,0,1),clamp((430-relZ)/360,0,1));
-            }
-            const isHovered = isDesktop && hoveredPoleRef.current === idx;
-            const hoverScale = 1;
-            const sideYaw = sideSign * -3;
-
-            plateEl.style.opacity = alpha.toFixed(3);
-            plateEl.tabIndex = alpha > 0.32 ? 0 : -1;
-            plateEl.style.pointerEvents = alpha > 0.32 ? 'auto' : 'none';
-            plateEl.style.zIndex = String(40 - idx * 2 + (isHovered ? 10 : 0));
-            plateEl.style.transform = `translate3d(calc(-50% + ${posX.toFixed(1)}px), calc(-50% + ${posY.toFixed(1)}px), ${relZ.toFixed(1)}px) rotateX(${waveBendX.toFixed(2)}deg) rotateY(${sideYaw.toFixed(2)}deg) scale(${hoverScale})`;
-          });
-
-          const desiredPole = isDesktop && hoveredPoleRef.current !== null ? hoveredPoleRef.current : closestIdx;
-          if (desiredPole !== activePoleRef.current) {
-            const switchDirection: 1 | -1 = desiredPole > activePoleRef.current ? 1 : -1;
-            activePoleRef.current = desiredPole;
-            setPoleSwitchDir(switchDirection);
-            setActivePoleIndex(desiredPole);
-          }
-        } else {
-          // Tablet / mobile stroke progress fallback
-          const mProg = clamp((vh * 0.8 - tr.top) / Math.max(1, tr.height), 0.2, 1);
-          const nextDash = Math.round(481 * (1 - mProg));
-          if (nextDash !== lastDash) {
-            lastDash = nextDash;
-            setPrismDashOffset(nextDash);
-          }
         }
       }
 
@@ -658,30 +545,7 @@ export function SaliDigiCom({
           ? '/.netlify/functions/send-email'
           : '/api/send-email.php';
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formType: 'contact_direct',
-          clientInfo: {
-            name: contactForm.name.trim(),
-            email: contactForm.email.trim(),
-            phone: contactForm.phone.trim() || 'Non renseigné',
-            company: contactForm.company.trim() || 'Non renseigné',
-            position: 'Contact direct site web',
-            whatsapp: 'Oui',
-          },
-          responses: [
-            {
-              category: 'DEMANDE DIRECTE SALI DIGICOM',
-              question: 'Message transmis depuis le studio digital',
-              answer: contactForm.message.trim(),
-            },
-          ],
-        }),
-      });
-
-      if (!res.ok || res.headers.get('content-type')?.includes('text/html')) throw new Error('Request failed');
+      await submitBrief(endpoint,{formType:'contact_direct',clientInfo:contactForm,message:contactForm.message,responses:[]});
 
       setContactFeedback({
         kind: 'success',
@@ -698,7 +562,7 @@ export function SaliDigiCom({
     }
   };
 
-  const activePole = POLES[activePoleIndex] || POLES[0];
+
 
   return (
     <div className="w-full">
@@ -931,136 +795,7 @@ export function SaliDigiCom({
       {/* =====================================================================
           SEQUENCE 5 — PINNED 3D Z-SPACE TUNNEL GALLERY & 2 CTA BUTTONS
          ===================================================================== */}
-      <section id="poles" ref={tunnelSecRef} className="dc-tunnel-section bg-[#1C2C46]">
-        {/* Desktop Pinned 3D Z-Corridor (>= 1024px) */}
-        <div className="dc-tunnel-sticky relative overflow-hidden">
-          <div className="pf-hud" style={{opacity:isAllProjectsPassed?0:1,visibility:isAllProjectsPassed?'hidden':'visible'}}>
-            <div className="pf-hud-title" key={activePole.id}>
-              <div className="pf-hud-index"><span>0{activePoleIndex+1}</span><i/>0{POLES.length}</div>
-              <div className="pf-hud-type">{activePole.tag}</div>
-              <h2>{activePole.title}</h2>
-              <p>{activePole.summary}</p>
-            </div>
-            <button className="project-link" onClick={()=>handleOpenProject(activePole.project)}>{tr(tr("Voir le projet","View project"),'View project')} <ArrowUpRight/></button>
-          </div>
-
-          {/* 3D Perspective Stage */}
-          <div className="dc-tunnel-stage" aria-label={tr("Galerie 3D des réalisations SALI DigiCom","SALI DigiCom project gallery")}>
-            {/* Bouton 2: Placé au centre géométrique de l'écran, en profondeur Z DERRIÈRE les planches de projets */}
-            <div
-              className={`dc-tunnel-center-behind-cta transition-opacity duration-700 ease-out ${
-                isAllProjectsPassed ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              {isAllProjectsPassed && <MagneticPrismCta label={tr("Tous les projets","All work")} ariaLabel={tr("Voir toutes les réalisations","View all projects")} dashOffset={prismDashOffset} onClick={handleOpenAllProjects}/>}
-            </div>
-
-            {/* Planches de projets en format portrait (z-index 20+ passant DEVANT Bouton 2) */}
-            {PORTFOLIO_PROJECTS.map((proj, idx) => (
-              <button
-                key={`tunnel-${proj.id}`}
-                ref={(el) => {
-                  tunnelPlateRefs.current[idx] = el;
-                }}
-                type="button"
-                onMouseEnter={() => {
-                  if (window.innerWidth < 1024) return;
-                  hoveredPoleRef.current = idx;
-                  if (idx !== activePoleRef.current) {
-                    setPoleSwitchDir(idx > activePoleRef.current ? 1 : -1);
-                    activePoleRef.current = idx;
-                    setActivePoleIndex(idx);
-                  }
-                }}
-                onMouseLeave={() => {
-                  hoveredPoleRef.current = null;
-                }}
-                onFocus={() => {
-                  hoveredPoleRef.current = idx;
-                  activePoleRef.current = idx;
-                  setActivePoleIndex(idx);
-                }}
-                onBlur={() => {
-                  hoveredPoleRef.current = null;
-                }}
-                onClick={() => handleOpenProject(proj)}
-                className="dc-tunnel-plate group"
-                aria-label={tr('Étude de cas · ','Case study · ')+proj.title}
-              >
-                <div className="dc-tunnel-single-card">
-                  <ProjectArt project={proj} />
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {/* Bouton 1: Calé en BAS du viewport, actif sur les projets 1 à 4, disparaît à l'avant-dernier projet */}
-          <div
-            className={`dc-tunnel-bottom-cta transition-all duration-500 ease-out ${
-              isAllProjectsPassed
-                ? 'opacity-0 pointer-events-none translate-y-6'
-                : 'opacity-100 pointer-events-auto translate-y-0'
-            }`}
-          >
-            {!isAllProjectsPassed && <MagneticPrismCta label={tr("Voir le projet","View project")} ariaLabel={tr('Voir le projet ','View project ')+PORTFOLIO_PROJECTS[activePoleIndex]?.title} dashOffset={prismDashOffset} onClick={()=>handleOpenProject(PORTFOLIO_PROJECTS[activePoleIndex])}/>}
-          </div>
-        </div>
-
-        {/* Tablet & Mobile Ergonomic Showcase (< 1024px) */}
-        <div className="dc-mobile-poles dc-container-inset">
-          <div className="mb-10">
-            <SuptitleTag label="Portfolio" />
-            <h2 className="dc-h2">{tr("Nos réalisations","Our work")}</h2>
-            <p className="text-[15px] text-[#B8C7DA] mt-3 max-w-[42ch]">
-              {tr("Sites web, identités visuelles et publications pour les réseaux sociaux.","Websites, brand identities and social media posts.")}
-            </p>
-          </div>
-
-          <div className="dc-gallery-grid">
-            {PORTFOLIO_PROJECTS.map((proj, idx) => (
-              <button
-                key={`mob-${proj.id}`}
-                type="button"
-                onClick={() => {
-                  setActivePoleIndex(idx);
-                  handleOpenProject(proj);
-                }}
-                className="dc-gallery-plate group text-left rounded-2xl overflow-hidden border border-[#243757] bg-[#131F33]"
-              >
-                <div className="relative aspect-[3/4] overflow-hidden">
-                  <ProjectArt project={proj} />
-                </div>
-                <div className="p-5">
-                  <span className="text-xs font-bold text-[#1D9878] uppercase tracking-wider">
-                    {proj.categoryLabel} · {proj.city}
-                  </span>
-                  <p className="text-xl font-bold text-white mt-1">
-                    {proj.title}
-                  </p>
-                  <p className="mt-2 text-xs text-[#B8C7DA] line-clamp-2">
-                    {proj.excerpt}
-                  </p>
-                  <div className="mt-4 flex items-center justify-between text-xs text-[#1D9878] font-semibold">
-                    <span>{tr("Explorer l'étude","Explore project")}</span>
-                    <span>→</span>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-10 flex justify-center">
-            <button
-              type="button"
-              onClick={handleOpenAllProjects}
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#131F33] hover:bg-[#1D9878] text-white border border-[#243757] hover:border-[#1D9878] font-bold text-sm tracking-wide transition-all shadow-lg"
-            >
-              <span>{tr("Découvrir toutes nos réalisations","View all projects")}</span>
-              <span className="w-2 h-2 rotate-45 bg-[#1D9878]" />
-            </button>
-          </div>
-        </div>
-      </section>
+      <ProjectTunnel projects={PORTFOLIO_PROJECTS} open={handleOpenProject} all={handleOpenAllProjects}/>
 
       {/* =====================================================================
           « ILS NOUS FONT CONFIANCE » — LOGOS CLIENTS ÉPURES SANS CADRE NI BOÎTE
@@ -1155,7 +890,7 @@ export function SaliDigiCom({
 
             {/* Right borderless typographic list with sibling dimming & accordion reveal */}
             <div>
-              <div className="dc-step-label"><SuptitleTag label={tr("Savoir-faire","What we do")} /><span aria-hidden="true">0{activeExpertise+1} / 0{EXPERTISES.length}</span></div>
+              <div className="dc-step-label"><SuptitleTag label={tr("Savoir-faire","What we do")} /></div>
               <SplitLines as="h2" className="dc-h2" lines={[tr("Nos expertises","Our expertise")]} />
 
               <div className="dc-service-list">
@@ -1291,6 +1026,7 @@ export function SaliDigiCom({
               </button>
 
               <button type="button" className="dc-choice-btn" onClick={()=>onOpenQuestionnaire("branding")}><span className="dc-choice-diamond"/>{tr("Créer mon identité de marque","Create my brand identity")}</button>
+              <button type="button" className="dc-choice-btn" onClick={()=>handleOpenService('ia-solutions')}><span className="dc-choice-diamond"/>{tr("Automatiser mes échanges","Automate my conversations")}</button>
               <button type="button" className="dc-choice-btn" onClick={()=>handleOpenService('popcard')}><span className="dc-choice-diamond"/>{tr("Créer ma Pop Card","Create my Pop Card")}</button>
               <button
                 type="button"

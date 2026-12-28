@@ -1,3 +1,4 @@
+import {ClientSpace} from './pages/ClientSpace';
 import { PopCardServicePage } from './pages/PopCardServicePage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {tr,en,switchLanguage} from './locale';
@@ -177,6 +178,7 @@ function AppContent() {
   );
 
   // Dedicated Route Views
+  if(route.type==='client-space')return <ClientSpace/>;
   if (route.type === 'projects-gallery') {
     return (
       <div className="min-h-screen bg-[#1C2C46]">
@@ -305,7 +307,7 @@ function AppContent() {
 
           <div className="studio-nav">
             <button onClick={()=>handleNavigateWithCurtain('/services/popcard')} className="studio-card">Pop Card</button>
-            <a className="studio-account" href="https://sali-popcard.netlify.app/connexion">{tr('Espace client','Client login')}</a>
+            <a className="studio-account" href="/mon-espace">{tr('Espace client','Client login')}</a>
             <button onClick={switchLanguage} aria-label={tr("Switch to English","Passer au français")}>{en?'FR':'EN'}</button>
           </div>
           <button
@@ -377,7 +379,7 @@ function AppContent() {
             </div>
             <div className="menu-shortcuts">
               <button onClick={()=>handleNavigateWithCurtain('/services/popcard')}>Pop Card ↗</button>
-              <a href="https://sali-popcard.netlify.app/connexion">{tr("Mon espace client","Client login")} ↗</a>
+              <a href="/mon-espace">{tr("Mon espace client","Client login")} ↗</a>
             </div>
           </nav>
           <aside className="studio-aside" key={menuIndex}>

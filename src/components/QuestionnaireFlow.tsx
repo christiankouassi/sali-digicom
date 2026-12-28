@@ -1,3 +1,4 @@
+import {submitBrief} from '../utils/submitBrief';
 import {tr,staticPreview} from '../locale';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -990,14 +991,7 @@ export default function QuestionnaireFlow({
           ? '/.netlify/functions/send-email' 
           : '/api/send-email.php';
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(5000)
-      });
-
-      if (!res.ok || res.headers.get('content-type')?.includes('text/html')) throw new Error('Dispatch failed');
+      await submitBrief(endpoint,payload);
       setSubmittedSuccess(true);
       if (onSuccess) onSuccess();
     } catch {

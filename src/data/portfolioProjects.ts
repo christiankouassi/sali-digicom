@@ -106,6 +106,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     portraitBoard: '/portfolio/boards/board-imtiaz-taamine.jpg',
     whiteLogo: '/portfolio/logos/imtiaz-white.png',
     gallery: [
+      { src:'/media/imtiaz-mobile.jpg', caption:tr('Assistant de devis WhatsApp','WhatsApp quote assistant'),type:'mobile' },
       { src: '/portfolio/websites/imtiaz-hero-desktop.jpg', caption: tr("Portail d’accueil centré sur la clarté des garanties d’assurance","Coverage overview"), type: 'desktop' },
       { src: '/portfolio/websites/imtiaz-section-desktop.jpg', caption: tr("Demande de devis par WhatsApp","Quote via WhatsApp"), type: 'desktop' },
       { src: '/portfolio/websites/imtiaz-detail-desktop.jpg', caption: tr("Présentation des services du cabinet","Brokerage services"), type: 'desktop' },

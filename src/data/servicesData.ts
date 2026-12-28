@@ -131,7 +131,7 @@ export const SERVICES_CATALOG: Record<string, ServiceDetail> = {
       'Modèles pour présentations PowerPoint et Keynote'
     ],
     heroImage: '/portfolio/branding/capassur-charte-cover.jpg',
-    relatedProjectIds: ['gueliz-properties', 'cap-assur']
+    relatedProjectIds: ['gueliz-properties','cap-assur','sali-commodities','cap-investment-solutions']
   },
 
   'social-media': {
@@ -184,7 +184,7 @@ export const SERVICES_CATALOG: Record<string, ServiceDetail> = {
       'Rapport analytique mensuel avec préconisations'
     ],
     heroImage: '/portfolio/axeon/axeon-campagne-01.jpg',
-    relatedProjectIds: ['axeon-media', 'cap-assur']
+    relatedProjectIds: ['axeon-media','cap-assur','gueliz-properties']
   },
 
   'ia-solutions': {
@@ -237,6 +237,6 @@ export const SERVICES_CATALOG: Record<string, ServiceDetail> = {
       'Session de prise en main et formation des collaborateurs'
     ],
     heroImage: '/portfolio/websites/imtiaz-mobile.jpg',
-    relatedProjectIds: ['imtiaz-taamine', 'cap-investment-solutions']
+    relatedProjectIds: ['imtiaz-taamine']
   }
 };
