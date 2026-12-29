@@ -202,3 +202,42 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{displa
  .folio.pf-wide::after{background:linear-gradient(0deg,#1c2c46 0%,rgba(20,34,55,.91) 22%,rgba(18,32,54,.24) 51%,transparent 75%)}
  .pf-hero .folio+.pf-heading .pf-meta{letter-spacing:.12em}
 }
+
+/* Project tunnel. The fixed header and magnetic button have their own clearance. */
+#poles.project-tunnel .dc-tunnel-sticky {perspective:1120px}
+#poles.project-tunnel .dc-tunnel-plate {width:min(71vw,37svh,440px);opacity:0}
+#poles.project-tunnel .dc-tunnel-bottom-cta {
+  bottom:max(20px,3svh,env(safe-area-inset-bottom));scale:clamp(.6,calc(100svh / 1040px),.86)
+}
+@media(min-width:960px), (min-width:500px) and (orientation:landscape) {
+ #poles.project-tunnel .dc-tunnel-plate {width:min(29vw,43svh,610px);max-width:none}
+ #poles.project-tunnel .dc-tunnel-bottom-cta {bottom:max(30px,4svh);scale:clamp(.58,calc(100svh / 860px),1)}
+}
+@media(max-height:620px) and (orientation:landscape) {
+ #poles.project-tunnel .dc-tunnel-plate {width:min(27vw,calc((100svh - 128px) * .58));top:59%}
+ #poles.project-tunnel .dc-tunnel-bottom-cta {bottom:18px}
+}
+@media(max-height:650px) and (orientation:portrait) {
+ #poles.project-tunnel .dc-tunnel-plate {width:min(69vw,34svh)}
+}
+
+/* Tilt the whole composition in one plane, with consistent gutters between prints. */
+.prints .print-grid{
+ --sheet:62cqw;--edge:54cqw;
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-11deg);
+ display:grid;grid-template-columns:var(--edge) var(--sheet) var(--edge);gap:3cqw;align-items:center
+}
+.print-strip{display:grid;gap:3cqw}
+.pf-art.prints .print-strip img{display:block;width:100%;height:auto;border-radius:2cqw;box-shadow:0 1.3cqw 3cqw #07132044}
+.prints .print-strip:first-child{translate:0 13cqw}
+.prints .print-strip:last-child{translate:0 -13cqw}
+.prints.popcard .print-grid{--sheet:75cqw;--edge:47cqw}
+.prints.popcard .print-strip:first-child{translate:0 17cqw}
+.prints.popcard .print-strip:last-child{translate:0 -24cqw}
+.prints.whatsapp .print-grid{--sheet:52cqw;--edge:48cqw}
+.prints.supervision .print-grid{--sheet:86cqw;--edge:68cqw;top:58%}
+.prints.supervision .print-strip:nth-child(2){translate:0 1cqw}
+@media (max-height:500px) and (max-width:499px){
+ #poles.project-tunnel .dc-tunnel-plate{width:min(65vw,27svh);top:52%}
+ #poles.project-tunnel .dc-tunnel-bottom-cta{bottom:10px;scale:.51}
+}

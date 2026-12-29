@@ -19,22 +19,33 @@ export function ProjectTunnel({projects,open,all}:{projects:PortfolioProject[],o
      if(s.reducedMotion)return;
      const rect=root.getBoundingClientRect();
      if(rect.top>s.vh || rect.bottom<0)return;
-     const wide=s.vw>=1024;
-     const progress=unit((-rect.top-(wide?s.rawY-s.smoothY:0))/Math.max(1,rect.height-s.vh));
+     const wide=s.vw>=960 || (s.vw>=500 && s.vw>s.vh);
+     const lag=wide?Math.min(s.vh*.28,Math.max(-s.vh*.28,s.rawY-s.smoothY)):0;
+     const progress=unit((-rect.top-lag)/Math.max(1,rect.height-s.vh));
      const camera=-150+progress*depth;
+     const tilt=Math.max(-3,Math.min(3,s.velocity*.035));
+     const fade=(t:number)=>unit(t)**2*(3-2*unit(t));
      cards.forEach((el,i)=>{
-       const z=camera-i*750, side=i%2?1:-1;
-       const x=wide?side*s.vw*.23-s.normX*14:side*s.vw*(.055+.42*unit(-z/750));
-       const y=wide?-z*.12+10+s.normY*10:s.vh*.014-z*.026;
-       const alpha=wide?Math.min(unit((z+2100)/1550),unit((600-z)/360)):Math.min(unit((z+1220)/980),unit((430-z)/360));
+       const offset=camera-i*750, side=i%2?1:-1;
+       const z=i===last?Math.min(offset,wide?215:90):offset;
+       // Release each side before the next artwork enters that side.
+       const alpha=wide?fade((z+945)/340)*fade((555-z)/305)
+                       :fade((z+485)/220)*fade((485-z)/220);
        el.style.opacity=alpha.toFixed(3);
-       el.tabIndex=alpha>.32?0:-1;
-       el.style.pointerEvents=alpha>.32?'auto':'none';
-       if(alpha<=.32 && hover.current===i)hover.current=null;
+       el.tabIndex=alpha>.4?0:-1;
+       el.style.pointerEvents=alpha>.4?'auto':'none';
+       if(alpha<=.4 && hover.current===i)hover.current=null;
        if(!alpha)return;
-       el.style.transform='translate3d(calc(-50% + '+x.toFixed(1)+'px),calc(-50% + '+y.toFixed(1)+'px),'+z.toFixed(1)+'px) rotateX('+Math.max(-8,Math.min(8,s.velocity*.075)).toFixed(2)+'deg) rotateY('+(-4.5*side)+'deg)';
+       // Limit the projected size, compensating for perspective in screen space.
+       const t=unit((z+945)/1500);
+       const split=fade((Math.abs(z)-160)/105);
+       const scale=wide ? .5+.72*t : 1.1-.51*split;
+       const distance=1120*(1-1/scale);
+       const x=wide?side*s.vw*(.169+.111*t)-s.normX*7:side*s.vw*(.243*split);
+       const y=wide?s.vh*(.077-.048*t)+s.normY*4:-s.vh*(.043+.045*side*split);
+       el.style.transform='translate3d(calc(-50% + '+(x/scale).toFixed(2)+'px),calc(-50% + '+(y/scale).toFixed(2)+'px),'+distance.toFixed(2)+'px) rotateX('+tilt.toFixed(2)+'deg) rotateY('+(-3*side)+'deg)';
      });
-     const next=camera>last*750+(wide?475:370)?last+1:(wide?hover.current:null)??Math.min(last,Math.round((camera+60)/750));
+     const next=camera>last*750+(wide?425:375)?last+1:(wide?hover.current:null)??Math.min(last,Math.round(camera/750));
      if(next!==previous){set(next);previous=next}
    });
  },[depth,last]);
