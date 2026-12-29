@@ -9,7 +9,7 @@ const clips=[
   {id:'popcard',img:'digicom',name:'Pop Card',path:'popcard'}
 ];
 function cover(id:string){
- return id==='imtiaz-mobile'?'/media/imtiaz-mobile.jpg':id==='digicom'?'/portfolio/popcard/digicom.png':'/universe/'+id+'.webp'
+ return id==='imtiaz-mobile'?'/studio/assistant.jpg':id==='digicom'?'/studio/digicom-verso.jpg':'/universe/'+id+'.webp'
 }
 export function Universe({open}:{open:(slug:string)=>void}){
   const [clip,select]=useState<typeof clips[number]>();

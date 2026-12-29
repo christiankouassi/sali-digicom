@@ -4,7 +4,7 @@ export interface PortfolioProject {
   slug: string;
   title: string;
   client: string;
-  category: 'web' | 'brand' | 'community' | 'popcard';
+  category: 'web' | 'brand' | 'community' | 'popcard' | 'automation';
   categoryLabel: string;
   year: string;
   city: string;
@@ -24,7 +24,7 @@ export interface PortfolioProject {
   deliverables: string[];
 }
 
-export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+const originals: PortfolioProject[] = [
   {
     id: 'cap-investment',
     slug: 'cap-investment-solutions',
@@ -197,31 +197,46 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     ],
     deliverables: ['Logotype & Emblème Vectoriel', 'Brand Book & Guide des Normes', 'Bannières Réseaux Sociaux', 'Carrousel pédagogique']
   },
-  {
-    id: 'popcard', slug: 'popcard', title: 'Pop Card', client: 'CAP’ASSUR et SALI',
-    category: 'popcard', categoryLabel: tr("Carte de visite digitale","Digital business card"), city: 'Maroc', year: '',
-    tags: ['Identité visuelle', 'Interface mobile', 'Fiche contact'],
-    excerpt: tr("Trois cartes de visite digitales adaptées aux couleurs de chaque entreprise.","Three digital business cards, each tailored to the company’s identity."),
-    aboutClient: 'CAP’ASSUR, SALI DigiCom et SALI Commodities partagent leurs coordonnées en rendez-vous.',
-    study: {title: tr("Une même carte, trois usages","One card, three uses"), body: tr("Pour CAP’ASSUR, les boutons d’appel et de messagerie arrivent en premier. Les cartes SALI mettent en avant l’enregistrement du contact. La version anglaise de SALI Commodities conserve les mêmes repères pour les rendez-vous internationaux.","The insurance profile prioritises calls and messaging. The two SALI profiles keep the same layout while directing visitors to each company’s channels.")},
-    ourIntervention: tr("Après un rendez-vous, le contact doit pouvoir retrouver le bon interlocuteur. Nous avons décliné un même format de carte pour trois marques, en français et en anglais.","After a meeting, each contact needs a direct way to reach the right person. We created individual profiles for CAP’ASSUR, SALI DigiCom and SALI Commodities."),
-    primaryImage: '/portfolio/popcard/capassur.png', secondaryImage: '/portfolio/popcard/digicom.png',
-    detailImage: '/portfolio/popcard/commodities.png', portraitBoard: '', whiteLogo: '',
-    gallery: [
-      {src:'/portfolio/popcard/capassur.png',caption:tr("CAP’ASSUR · Nora Belkhayat","CAP’ASSUR · Nora Belkhayat"),type:'poster'},
-      {src:'/portfolio/popcard/digicom.png',caption:tr("SALI DigiCom · Christian Kouassi","SALI DigiCom · Christian Kouassi"),type:'poster'},
-      {src:'/portfolio/popcard/commodities.png',caption:tr("SALI Commodities · Hicham Dassouli","SALI Commodities · Hicham Dassouli"),type:'poster'}
-    ],
-    deliverables: ['Carte mobile', 'Fiche contact', 'Liens directs']
-  }
 ];
-
-export function getProjectBySlug(slug: string): PortfolioProject | undefined {
-  return PORTFOLIO_PROJECTS.find(p => p.slug === slug || p.id === slug);
+type Kind=PortfolioProject['category'];
+const labels:Record<Kind,string>={
+ web:tr('Site web','Website'),brand:tr('Identité visuelle','Brand identity'),community:tr('Réseaux sociaux','Social media'),automation:tr('IA & automatisation','AI & automation'),popcard:'Pop Card'
+};
+export const serviceFor:Record<Kind,string>={brand:'branding',web:'web',community:'social-media',automation:'ia-solutions',popcard:'popcard'};
+function project(slug:string,category:Kind,title:string,files:string[],captions:string[],brief:string,focus:string,detail:string,liveUrl?:string):PortfolioProject{
+ const assets=files.map(file=>file.startsWith('/')?file:'/studio/'+file+'.jpg');
+ return {id:slug,slug,title,category,client:title,categoryLabel:labels[category],liveUrl,year:'',city:'',tags:[],excerpt:brief,aboutClient:'',ourIntervention:brief,study:{title:focus,body:detail},primaryImage:assets[0],secondaryImage:assets[1],detailImage:assets[2],whiteLogo:'',portraitBoard:'',deliverables:captions,gallery:assets.map((src,i)=>({src,caption:captions[i],type:category==='brand'?'branding':category==='community'?'poster':'mobile'}))};
 }
-
-export function getNextProject(currentSlug: string): PortfolioProject {
-  const index = PORTFOLIO_PROJECTS.findIndex(p => p.slug === currentSlug || p.id === currentSlug);
-  if (index === -1) return PORTFOLIO_PROJECTS[0];
-  return PORTFOLIO_PROJECTS[(index + 1) % PORTFOLIO_PROJECTS.length];
+const identity=(id:string,title:string,brief:string,focus:string,detail:string)=>project('identite-'+id,'brand',title,[0,1,2].map(n=>id+'-sheet-'+n),[tr('Variantes du logo','Logo variations'),tr('Palette de couleurs','Colour palette'),tr('Typographie','Typography')],brief,focus,detail);
+const brands=[
+ identity('capassur','CAP’ASSUR',tr('Un monogramme pour les petits formats et une signature complète pour les documents du cabinet.','A small-format monogram and a full signature for agency documents.'),tr('Un logo lisible sur chaque fond','Legible against every background'),tr('Le triangle rouge sert de repère pour l’espace à laisser autour du logo. Le bleu marine assure la continuité entre les supports.','The red triangle establishes the clear space around the mark. Navy ties the applications together.')),
+ identity('cap','CAP Investment Solutions',tr('Le guide organise les versions de la signature et les nuances de bleu destinées aux supports financiers.','The guide pairs each logo treatment with a blue palette for financial communications.'),tr('Une montagne en réserve','A mountain in white'),tr('La signature blanche reste lisible sur les fonds bleus. Les différentes graisses de Montserrat structurent les titres et les données.','The white signature remains legible on blue. Montserrat weights help separate titles from data.')),
+ identity('commodities','SALI Capital · SALI Commodities',tr('L’identité du groupe SALI Capital se décline sur les supports de SALI Commodities.','SALI Capital’s identity extends to the communications of SALI Commodities.'),tr('Une filiale reconnaissable','A distinct subsidiary'),tr('Le symbole, le bleu et le vert rattachent la filiale au groupe. La dénomination distingue son activité de négoce.','The mark, navy and green connect the subsidiary to the group. Its name distinguishes the trading business.')),
+ identity('gueliz','Gueliz Properties',tr('Le guide associe le monogramme G/P aux matières et couleurs des propriétés gérées par la conciergerie.','The G/P monogram sits alongside colours and materials drawn from the properties.'),tr('Du bois à la couleur','From material to colour'),tr('Les tons noyer et ivoire donnent le contraste principal. Le laiton souligne une information sans surcharger la composition.','Walnut and ivory establish contrast. Brass brings a single detail into focus.')),
+ identity('digicom','SALI DigiCom',tr('Notre guide réunit le symbole, la signature, les couleurs et la typographie du studio.','Our guide brings together the studio mark, signature, palette and typography.'),tr('Du grand écran à l’icône','From desktop to icon'),tr('La signature laisse place au symbole compact sur les petits supports. Le bleu marine et le vert relient les interfaces.','The compact mark replaces the full signature on small surfaces. Navy and green tie interfaces together.'))
+];
+const card=(id:string,title:string,person:string,url:string,copy:string)=>project('popcard-'+id,'popcard',title,[id+'-recto',id+'-verso','profile-'+id],[tr('Aperçu du recto','Front mockup'),tr('Aperçu du verso et du QR code','Back and QR mockup'),tr('Profil mobile','Mobile profile')],copy,person,tr('Le QR code ouvre directement le profil mobile. Le destinataire peut choisir un moyen de contact ou enregistrer la fiche dans son répertoire.','The QR code opens the mobile profile. Visitors can choose a channel or save the contact to their address book.'),'https://'+url+'.netlify.app/');
+const cards=[
+ card('capassur','CAP’ASSUR','Nora Belkhayat','capassur',tr('Le profil du cabinet place l’appel et WhatsApp au premier plan pour faciliter la prise de contact avec l’agence.','Calling and WhatsApp come first on the agency profile.')),
+ card('digicom','SALI DigiCom','Christian Kouassi','christian-kouassi-sali-digicom',tr('Après un échange avec le studio, le visiteur peut enregistrer le contact ou découvrir nos services.','After a meeting, a visitor can save the studio contact or explore our services.')),
+ card('commodities','SALI Commodities','Hicham Dassouli','hicham-dassouli-sali-commodities',tr('Un profil en anglais donne aux partenaires internationaux un accès direct aux coordonnées de la direction.','An English profile gives international partners direct access to the managing director.'))
+];
+const ai=[
+ project('imtiaz-whatsapp','automation','Imtiaz Taamine · WhatsApp',['/portfolio/websites/imtiaz-section-desktop.jpg','assistant','/portfolio/websites/imtiaz-mobile.jpg'],[tr('Demande de devis','Quote request'),tr('Assistant sur mobile','Mobile assistant'),tr('Point d’entrée','Entry point')],tr('Le visiteur choisit une assurance, formule sa demande et poursuit sur WhatsApp.','Visitors select a type of insurance, explain their request and continue on WhatsApp.'),tr('Guider la première question','Guiding the first question'),tr('Les suggestions de produits évitent de partir d’une conversation vide. L’assistant recueille les premiers éléments pour le conseiller.','Product suggestions start the conversation. The assistant collects initial details for an adviser.')),
+ project('imtiaz-supervision','automation','Imtiaz Taamine · Supervision',['dashboard','indicateurs','urgences'],[tr('Tableau de bord · démonstration','Dashboard demo'),tr('Indicateurs fictifs','Illustrative metrics'),tr('Alertes fictives','Illustrative alerts')],tr('Le cabinet suit les échanges de l’assistant, les demandes de devis et les dossiers à reprendre. Ces captures utilisent uniquement des données fictives.','The team monitors conversations, quotes and cases needing attention. These screenshots use fictional data only.'),tr('Quand passer la main','When to hand over'),tr('La vue d’ensemble distingue les échanges automatisés des actions urgentes. Le conseiller identifie les demandes qui appellent une réponse humaine.','The overview separates automated conversations from urgent requests requiring a human response.'))
+];
+const social=project('gueliz-reseaux','community','Gueliz Properties',['gueliz-social-1','gueliz-social-2','gueliz-social-5'],[tr('Ouverture du carrousel','Opening slide'),tr('Location à la nuitée','Nightly rentals'),tr('Conclusion','Conclusion')],tr('Un carrousel destiné aux propriétaires qui hésitent entre location à la nuitée et bail annuel.','A carousel for owners weighing short stays against annual leases.'),tr('Comparer deux usages','Comparing rental strategies'),tr('Chaque visuel associe une situation concrète à un intérieur. La dernière publication invite à comparer les revenus nets.','Interior photography supports each point. The final slide encourages a comparison of net revenue.'));
+const [investment,gueliz,imtiaz,commodities,axeon,insurance]=originals;
+export const PORTFOLIO_PROJECTS=[investment,gueliz,imtiaz,commodities,...brands,axeon,insurance,social,...ai,...cards];
+export const FEATURED=[investment,gueliz,brands[0],cards[0],imtiaz,commodities,axeon,insurance,ai[1],cards[1],cards[2]];
+export const projectsFor=(slug:string)=>PORTFOLIO_PROJECTS.filter(p=>serviceFor[p.category]===slug);
+export function getProjectBySlug(slug:string){
+ if(slug==='popcard')return cards[0];
+ return PORTFOLIO_PROJECTS.find(p=>p.slug===slug||p.id===slug);
+}
+export function getNextProject(slug:string){
+ const current=getProjectBySlug(slug);
+ if(!current)return PORTFOLIO_PROJECTS[0];
+ const list=projectsFor(serviceFor[current.category]);
+ return list[(list.indexOf(current)+1)%list.length];
 }

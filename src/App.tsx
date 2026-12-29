@@ -5,7 +5,7 @@ import {tr,en,switchLanguage} from './locale';
 import { SaliDigiCom } from './components/SaliDigiCom';
 import Logo from './components/Logo';
 import {
-  SmoothScrollbar,
+
   CurvedCurtainTransition,
   subscribeMotion,
 } from './components/MotionPrimitives';
@@ -27,58 +27,12 @@ function AppContent() {
   const [curtainId, setCurtainId] = useState(0);
   const pendingActionRef = useRef<(() => void) | null>(null);
 
-  const skipIntroLoader = (() => {
-    if (typeof window === 'undefined') return true;
-    return (
-      Boolean((navigator as Navigator & { webdriver?: boolean }).webdriver) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  })();
-
-  const [loaderPct, setLoaderPct] = useState<number>(() => (skipIntroLoader ? 100 : 0));
-  const [loaderExiting, setLoaderExiting] = useState<boolean>(() => skipIntroLoader);
-  const [isReady, setIsReady] = useState<boolean>(() => skipIntroLoader);
-
+  const isReady = true;
   useEffect(() => {
     if (route.type === 'home') {
       document.title = en ? 'SALI DigiCom | Digital marketing and communications' : 'SALI DigiCom | Agence de Marketing & Communication Digitale';
     }
   }, [route.type]);
-
-  // Authentic Loader sequence: count 00% -> 100%, then drop split digits into baseline mask + collapse line + spin in Prism
-  useEffect(() => {
-    if (skipIntroLoader) {
-      setLoaderExiting(true);
-      setIsReady(true);
-      return;
-    }
-
-    let frame = 0;
-    let readyTimer = 0;
-    const start = performance.now();
-    const countDuration = 680;
-
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / countDuration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setLoaderPct(Math.round(eased * 100));
-
-      if (p < 1) {
-        frame = window.requestAnimationFrame(tick);
-      } else {
-        setLoaderExiting(true);
-        readyTimer = window.setTimeout(() => {
-          setIsReady(true);
-        }, 380);
-      }
-    };
-
-    frame = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(readyTimer);
-    };
-  }, [skipIntroLoader]);
 
   // Header scroll-reactive "Menu" label hide after 0.5 * vh
   useEffect(() => {
@@ -234,12 +188,9 @@ function AppContent() {
   }
 
   // Home Page View
-  const formattedPct = `${loaderPct < 10 ? `0${loaderPct}` : loaderPct}%`;
-  const pctChars = formattedPct.split('');
-
   const menuInfo = [
     tr("Sites web, identité de marque, stratégie, automatisation et Pop Card. Découvrez les cinq métiers du studio.","Explore the studio’s five services, from web design and brand identity to automation and Pop Card."),
-    tr("De la première esquisse au projet livré, explorez les choix de conception derrière sept réalisations.","Explore seven selected projects and the design decisions behind them."),
+    tr("De la première esquisse au projet livré, explorez les choix de conception derrière nos réalisations.","Explore our selected projects and the design decisions behind them."),
     tr("Découvrez en images le travail de l’équipe SALI DigiCom, filiale digitale de SALI Capital Group.","Meet SALI DigiCom, the digital studio of SALI Capital Group."),
     tr("Un projet en tête ? Présentez votre activité, vos objectifs et vos délais à notre équipe.","Tell us what you do, what you want to achieve and when you need it.")
   ];
@@ -252,41 +203,8 @@ function AppContent() {
 
   return (
     <div className={`min-h-[100svh] w-full bg-[#1C2C46] text-white relative ${isReady ? 'is-ready' : ''}`}>
-      {/* Scrollbar */}
-      <SmoothScrollbar />
-
       {/* Curved SVG Curtain */}
       <CurvedCurtainTransition transitionId={curtainId} onMidpoint={handleCurtainMidpoint} />
-
-      {/* Minimalist Loader */}
-      <div
-        className={`dc-loader ${loaderExiting ? 'is-exiting' : ''} ${isReady ? 'is-done' : ''}`}
-        aria-hidden="true"
-      >
-        <div className="dc-loader-inner">
-          <div className="dc-loader-percent">
-            {pctChars.map((ch, idx) => (
-              <span key={`ld-${idx}`} className="dc-loader-char-mask">
-                <span
-                  className="dc-loader-char"
-                  style={{ transitionDelay: `${(idx * 0.055).toFixed(3)}s` }}
-                >
-                  {ch}
-                </span>
-              </span>
-            ))}
-          </div>
-          <div className="dc-loader-track">
-            <div
-              className="dc-loader-bar"
-              style={{
-                transform: loaderExiting ? 'scaleX(0)' : `scaleX(${loaderPct / 100})`,
-                transformOrigin: loaderExiting ? 'right center' : 'left center',
-              }}
-            />
-          </div>
-        </div>
-      </div>
 
       {/* Fixed Two-Corner Header */}
       <header className="dc-header">
@@ -383,7 +301,7 @@ function AppContent() {
             </div>
           </nav>
           <aside className="studio-aside" key={menuIndex}>
-            <div className="pf-hud-index"><span>0{menuIndex+1}</span><i/>04</div>
+
             <p>{menuInfo[menuIndex]}</p>
             <a href="mailto:contact@sali-digicom.com">contact@sali-digicom.com</a>
           </aside>

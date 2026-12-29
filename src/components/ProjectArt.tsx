@@ -9,10 +9,17 @@ const colors: Record<string,string> = {
 };
 
 export function ProjectArt({project:p, wide=false}: {project:PortfolioProject; wide?:boolean}) {
+  if (['brand','automation','popcard'].includes(p.category)){
+    const key=p.slug.split('-').at(-1)!;
+    const hue:Record<string,string>={capassur:'#294784',gueliz:'#907255',cap:'#4b74a5',digicom:'#14735c',commodities:'#183b40',supervision:'#843460',whatsapp:'#3565a0'};
+    return <span data-art={p.slug} aria-hidden="true" className={'pf-art folio '+p.category+(wide?' pf-wide':'')+' '+key} style={{backgroundColor:hue[key]}}>
+      {p.gallery.map((entry,i)=><img key={i} src={entry.src} alt="" decoding="async" className={'plate art-'+i}/>)}
+    </span>;
+  }
   const posters = p.gallery.filter(item=>item.type === 'poster');
   const screens = posters.length ? posters : p.gallery.filter(item=>item.type === 'desktop');
   const paths = screens.map(item=>item.src);
-  if (p.id === 'cap-assur') paths.push(p.detailImage, '/portfolio/branding/capassur-charte-cover.jpg',p.primaryImage);
+  if(p.id==='cap-assur')paths.push('/portfolio/franchise/2.png','/portfolio/franchise/3.png','/portfolio/franchise/4.png');
   // Use exactly the same artwork and spacing on the home cards and project covers.
   const mosaic = posters.length ? [4,2,0,1,3,0,4,1,3,0] : [0,1,2,2,0,1,1,2,0];
   return <span data-art={p.slug} aria-hidden="true" style={{backgroundColor:colors[p.id]}}

@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react';
 import Logo from '../components/Logo';
 import { ProjectArt } from '../components/ProjectArt';
-import { getProjectBySlug, getNextProject } from '../data/portfolioProjects';
+import { serviceFor, getProjectBySlug, getNextProject } from '../data/portfolioProjects';
 import { useRouter } from '../utils/router';
 
 export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
@@ -25,8 +25,8 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
   const slide=(step:number)=>setIndex(i=>(i+p.gallery.length+step)%p.gallery.length);
   const item=p.gallery[index] || p.gallery[0];
   const from=history.state?.portfolioOrigin;
-  const cta=p.id==='popcard'?'/services/popcard':p.category==='web'?'/creation-de-site-web':'/community-management';
-  return <main className="pf-page" key={slug}>
+  const cta='/services/'+serviceFor[p.category];
+  return <main className={"pf-page case-"+p.category} key={slug}>
     <header className="pf-nav">
       <button onClick={()=>go('/')}><Logo className="pf-logo" /></button>
       <button type="button" className="inner-lang" onClick={switchLanguage} aria-label={tr('Switch to English','Passer au français')}>{tr('EN','FR')}</button>
@@ -44,10 +44,9 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
       <div className="pf-intro">
         <p>{p.ourIntervention}</p>
         <div className="pf-actions">
-          {p.liveUrl && <a className="dc-pill-btn" href={p.liveUrl} rel="noopener noreferrer" target="_blank">{tr("Visiter le site","Visit website")} <ArrowUpRight size={19}/></a>}
+          {p.liveUrl && <a className="dc-pill-btn" href={p.liveUrl} rel="noopener noreferrer" target="_blank">{p.category==="popcard"?tr("Ouvrir la carte","Open card"):tr("Visiter le site","Visit website")} <ArrowUpRight size={19}/></a>}
           {p.id==='cap-assur' && <a className="dc-pill-btn" href="https://www.instagram.com/p/DhQuIRYFqlC/" target="_blank" rel="noopener noreferrer">{tr("Voir la publication","View post")} <ArrowUpRight size={19}/></a>}
-          {p.id==='popcard' && <a className="dc-pill-btn" href="https://capassur.netlify.app/" target="_blank" rel="noopener noreferrer">{tr("Voir la carte CAP’ASSUR","View the CAP’ASSUR card")}</a>}
-          {p.id==='cap-assur' && <button className="dc-pill-btn" onClick={()=>navigate('/projet/popcard',{replace:true})}>{tr("Découvrir la Pop Card","Explore Pop Card")}</button>}
+          {p.id==='cap-assur' && <button className="dc-pill-btn" onClick={()=>navigate('/projet/popcard-capassur',{replace:true})}>{tr("Découvrir la Pop Card","Explore Pop Card")}</button>}
         </div>
       </div>
       <section id="images" className={'pf-images pf-count-'+p.gallery.length} data-project={p.id} aria-label={tr("Visuels du projet","Project gallery")}>
@@ -66,7 +65,7 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
           <h2>{p.study.title}</h2>
           <p>{p.study.body}</p>
         </div>
-        <MagneticCta label={p.id==='popcard'?tr("Découvrir Pop Card","Explore Pop Card"):tr("Parlons de votre projet","Discuss your project")} onClick={()=>go(cta)}/>
+        <MagneticCta label={p.category==='popcard'?tr("Découvrir Pop Card","Explore Pop Card"):tr("Parlons de votre projet","Discuss your project")} onClick={()=>go(cta)}/>
       </section>
       <button className="pf-next" onClick={()=>navigate('/projet/'+next.slug,{replace:true})}>
         <ProjectArt project={next}/>
@@ -81,7 +80,7 @@ export function ProjectCaseStudyPage({slug,onNavigateWithCurtain:go}:{
       <button className="pf-close" aria-label={tr("Fermer","Close")} onClick={()=>dialog.current?.close()}><X/></button>
       <img src={item.src} alt={item.caption}/>
       <div aria-live="polite"><button aria-label={tr("Image précédente","Previous image")} onClick={()=>slide(-1)}><ArrowLeft/></button>
-        <span>{index+1} / {p.gallery.length} · {item.caption}</span>
+        <span>{item.caption}</span>
         <button aria-label={tr("Image suivante","Next image")} onClick={()=>slide(1)}><ArrowRight/></button></div>
     </dialog>
   </main>;

@@ -1074,12 +1074,7 @@ export default function QuestionnaireFlow({
         {/* Stepper Progress Bar */}
         {!submittedSuccess && (
           <div className="space-y-2 mb-12 max-w-3xl mx-auto">
-            <div className="flex items-center justify-between text-xs text-[#B8C7DA]">
-              <span className="font-semibold text-white">
-                {tr("Étape","Step")} {currentStepIdx + 1 < 10 ? `0${currentStepIdx + 1}` : currentStepIdx + 1} / {totalSteps < 10 ? `0${totalSteps}` : totalSteps}
-              </span>
-              <span className="text-[#1D9878] font-bold">{progressPct}%</span>
-            </div>
+            
             <div className="h-1.5 w-full bg-[#131F33] rounded-full overflow-hidden border border-white/5">
               <div 
                 className="h-full bg-gradient-to-r from-[#1D9878] to-[#2FD1A6] rounded-full transition-all duration-300"
@@ -1136,7 +1131,7 @@ export default function QuestionnaireFlow({
               {/* Step Header */}
               <div className="space-y-2 pb-4 border-b border-white/10">
                 <div className="text-xs font-bold tracking-[0.2em] text-[#1D9878] uppercase">
-                  {tr("Partie","Part")} {currentStep.stepIndex} : {currentStep.title}
+                  {currentStep.title}
                 </div>
                 <p className="text-sm md:text-base text-[#B8C7DA] font-light">
                   {currentStep.subtitle}
@@ -1145,7 +1140,7 @@ export default function QuestionnaireFlow({
 
               {/* Questions List (Strictly 3-4 questions, Minimalist Landing Page Form Style) */}
               <div data-ui="questions-group" className="space-y-8">
-                {currentStep.questions.map((q, qIndex) => {
+                {currentStep.questions.map((q) => {
                   return (
                     <div 
                       key={q.id}
@@ -1155,9 +1150,7 @@ export default function QuestionnaireFlow({
                     >
                       <div className="flex items-baseline justify-between gap-3">
                         <label className="text-xs sm:text-sm font-semibold tracking-wide text-[#B8C7DA] group-focus-within:text-[#1D9878] transition-colors leading-snug flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#131F33] border border-[#1D9878]/40 text-[#1D9878] text-[10px] flex items-center justify-center font-bold shrink-0">
-                            {qIndex + 1}
-                          </span>
+                          
                           <span>
                             {q.label}
                             {q.required && <span className="text-[#1D9878] ml-1">*</span>}
@@ -1438,12 +1431,7 @@ export default function QuestionnaireFlow({
           {/* Stepper Progress Bar */}
           {!submittedSuccess && (
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px] text-white/60">
-                <span className="font-semibold text-white/90">
-                  {tr("Étape","Step")} {currentStepIdx + 1 < 10 ? `0${currentStepIdx + 1}` : currentStepIdx + 1} / {totalSteps < 10 ? `0${totalSteps}` : totalSteps}
-                </span>
-                <span className="text-[#1D9878] font-bold">{progressPct}%</span>
-              </div>
+              
               <div className="h-1.5 w-full bg-[#111A2B] rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-gradient-to-r from-[#1D9878] to-[#2FD1A6] rounded-full transition-all duration-300"
@@ -1507,7 +1495,7 @@ export default function QuestionnaireFlow({
               {/* Step Header */}
               <div className="space-y-1 pb-2 border-b border-[#243757]/60">
                 <div className="text-[11px] font-bold tracking-widest text-[#1D9878] uppercase">
-                  {tr("Partie","Part")} {currentStep.stepIndex} : {currentStep.title}
+                  {currentStep.title}
                 </div>
                 <p className="text-xs sm:text-sm text-white/60">
                   {currentStep.subtitle}
@@ -1516,7 +1504,7 @@ export default function QuestionnaireFlow({
 
               {/* Questions List (Strictly 3-4 questions, Minimalist Landing Page Form Style) */}
               <div data-ui="questions-group" className="space-y-8">
-                {currentStep.questions.map((q, qIndex) => {
+                {currentStep.questions.map((q) => {
                   return (
                     <div 
                       key={q.id}
@@ -1526,9 +1514,7 @@ export default function QuestionnaireFlow({
                     >
                       <div className="flex items-baseline justify-between gap-3">
                         <label className="text-xs sm:text-sm font-semibold tracking-wide text-[#B8C7DA] group-focus-within:text-[#1D9878] transition-colors leading-snug flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#131F33] border border-[#1D9878]/40 text-[#1D9878] text-[10px] flex items-center justify-center font-bold shrink-0">
-                            {qIndex + 1}
-                          </span>
+                          
                           <span>
                             {q.label}
                             {q.required && <span className="text-[#1D9878] ml-1">*</span>}

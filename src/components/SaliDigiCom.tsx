@@ -13,7 +13,7 @@ import {
   subscribeMotion,
   useInViewOnce,
 } from './MotionPrimitives';
-import { PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfolioProjects';
+import { FEATURED, PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfolioProjects';
 import { ProjectCaseStudy } from './ProjectCaseStudy';
 import { ProjectsGalleryModal } from './ProjectsGalleryModal';
 import { useRouter } from '../utils/router';
@@ -58,10 +58,10 @@ const CLIENT_LOGOS = [
 
 const EXPERTISES = [
   {slug:'web', title:tr("Conception & développement","Design & development"), detail:tr("Du premier croquis à la mise en ligne, nous concevons des sites, des boutiques et des applications adaptés à vos clients.","From the first sketch to launch, we build websites, online stores and apps around the people who use them."), image:'/portfolio/websites/gueliz-mobile.jpg', alt:tr("Accueil du site Gueliz Properties","Gueliz Properties homepage")},
-  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/media/guide-capassur.jpg', alt:tr("Monogramme du guide CAP’ASSUR","CAP’ASSUR brand monogram")},
-  {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/portfolio/axeon/axeon-carousel-01.jpg', alt:tr("Publication d’Axeon Media","Axeon Media social post")},
-  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/media/imtiaz-mobile.jpg', alt:tr("Assistant de devis WhatsApp d’Imtiaz Taamine","Imtiaz Taamine WhatsApp quote assistant")},
-  {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/portfolio/popcard/capassur.png', alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
+  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/studio/guide.jpg', alt:tr("Guide d’identité de CAP’ASSUR, logos et espace de protection","CAP’ASSUR brand guide, logos and clear space")},
+  {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/studio/social.jpg', alt:tr("Publication d’Axeon Media","Axeon Media social post")},
+  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/studio/assistant.jpg', alt:tr("Assistant de devis WhatsApp d’Imtiaz Taamine","Imtiaz Taamine WhatsApp quote assistant")},
+  {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/studio/profile-capassur.jpg', alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
 ];
 
 const SENTENCE_LINES = [
@@ -152,8 +152,6 @@ export function SaliDigiCom({
   const [activeExpertise, setActiveExpertise] = useState(0);
 
   // Hollow Key Figures refs (chunk-842.js)
-  const skfWrap = useInViewOnce(0.14);
-  const skfColRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   // Footer Casablanca floating cursor preview card (Q.prototype mod-954)
   const cityLinkRef = useRef<HTMLAnchorElement | null>(null);
@@ -387,22 +385,6 @@ export function SaliDigiCom({
         }
       }
 
-      // 6. HOLLOW KEY FIGURES DIFFERENTIAL PARALLAX (chunk-842.js)
-      if (vw > 900 && !s.reducedMotion) {
-        skfColRefs.current.forEach((col, idx) => {
-          if (!col) return;
-          const cr = col.getBoundingClientRect();
-          const norm = clamp((vh * 0.65 - cr.top) / vh, -0.5, 1.2);
-          const baseOffset = idx * 26;
-          const parallaxShift = idx * -14 * norm;
-          col.style.transform = `translate3d(0, ${(baseOffset + parallaxShift).toFixed(1)}px, 0)`;
-        });
-      } else {
-        skfColRefs.current.forEach((col) => {
-          if (col) col.style.transform = 'none';
-        });
-      }
-
       // 7. FOOTER CASABLANCA FLOATING CURSOR CARD (Q.prototype mod-954)
       if (cityCardRef.current) {
         const targetOp = cityHoverRef.current && vw >= 900 && !s.reducedMotion ? 1 : 0;
@@ -570,7 +552,7 @@ export function SaliDigiCom({
           SEQUENCE 1 — HERO FULL OFF-SCREEN CURTAIN SPLIT (section#intro.c-intro)
          ===================================================================== */}
       <section id="intro" ref={introRef} className="dc-intro">
-        <div className="dc-intro-sticky">
+        <div className="dc-intro-sticky entrance">
           <Universe open={handleOpenService}/>
           <div className="dc-container dc-intro-top-row">
             <div ref={topWordRef} className="dc-word-monument dc-word-monument--top">
@@ -795,7 +777,7 @@ export function SaliDigiCom({
       {/* =====================================================================
           SEQUENCE 5 — PINNED 3D Z-SPACE TUNNEL GALLERY & 2 CTA BUTTONS
          ===================================================================== */}
-      <ProjectTunnel projects={PORTFOLIO_PROJECTS} open={handleOpenProject} all={handleOpenAllProjects}/>
+      <ProjectTunnel projects={FEATURED} open={handleOpenProject} all={handleOpenAllProjects}/>
 
       {/* =====================================================================
           « ILS NOUS FONT CONFIANCE » — LOGOS CLIENTS ÉPURES SANS CADRE NI BOÎTE
@@ -882,7 +864,7 @@ export function SaliDigiCom({
                     }}
                     src={exp.image}
                     alt={exp.alt}
-                    loading="lazy"
+                    loading="eager"
                   />
                 </div>
               ))}
@@ -935,65 +917,6 @@ export function SaliDigiCom({
         </div>
         <div className="dc-container-inset">
           <div className="dc-step-cta"><MagneticCta label={tr("Démarrer un projet","Start a project")} onClick={scrollToContactDirect}/></div>
-          {/* Hollow Stroked Key Figures (.b-skf — chunk-842.js staggered char rise + parallax) */}
-          <div ref={skfWrap.ref} className="dc-skf-grid">
-            <div
-              ref={(el) => {
-                skfColRefs.current[0] = el;
-              }}
-              className="dc-skf-item"
-            >
-              <span className="dc-hollow-num">
-                <SplitChars word="5" baseDelay={0.04} stagger={0.05} revealed={skfWrap.inView} />
-              </span>
-              <SplitLines
-                as="p"
-                className="text-[16px] text-white"
-                lines={[tr("Pôles complémentaires intégrés au studio","Services under one roof")]}
-              />
-              <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                {tr("Web, identité de marque, visibilité, automatisation et Pop Card.","Web, branding, visibility, automation and Pop Card.")}
-              </p>
-            </div>
-
-            <div
-              ref={(el) => {
-                skfColRefs.current[1] = el;
-              }}
-              className="dc-skf-item"
-            >
-              <span className="dc-hollow-num">
-                <SplitChars word="100%" baseDelay={0.14} stagger={0.045} revealed={skfWrap.inView} />
-              </span>
-              <SplitLines
-                as="p"
-                className="text-[16px] text-white"
-                lines={[tr("Architectures conçues sur mesure","Custom web design")]}
-              />
-              <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                {tr("Aucun gabarit générique : chaque interface et chaque tunnel sont calibrés pour vos objectifs.","We design every interface and customer journey around your goals.")}
-              </p>
-            </div>
-
-            <div
-              ref={(el) => {
-                skfColRefs.current[2] = el;
-              }}
-              className="dc-skf-item"
-            >
-              <span className="dc-hollow-num">
-                <SplitChars word="24h" baseDelay={0.24} stagger={0.045} revealed={skfWrap.inView} />
-              </span>
-              <SplitLines
-                as="p"
-                className="text-[16px] text-white"
-                lines={[tr("Délai maximal de premier retour","Initial response time")]}
-              />
-              <p className="text-[16px] text-[#9a9a9a] mt-1 max-w-[38ch]">
-                {tr("Analyse rapide de votre cahier des charges et proposition d’accompagnement structurée.","We review your brief and propose a plan of action.")}
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
