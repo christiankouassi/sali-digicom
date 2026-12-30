@@ -17,7 +17,7 @@ import { FEATURED, PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfoli
 import { ProjectCaseStudy } from './ProjectCaseStudy';
 import { ProjectsGalleryModal } from './ProjectsGalleryModal';
 import { useRouter } from '../utils/router';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
 
 export interface SaliDigiComProps {
   isActive: boolean;
@@ -107,7 +107,10 @@ export function SaliDigiCom({
   const videoFollowerRef = useRef<HTMLButtonElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoInView = useInViewOnce(0.08);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [isStudioMuted, setStudioMuted] = useState(true);
+  const manualPause = useRef(false);
+  const soundStarted = useRef(false);
 
   // Sticky kinetic sentence refs (chunk-239.js)
   const sentenceRef = useRef<HTMLElement | null>(null);
@@ -440,25 +443,57 @@ export function SaliDigiCom({
     return () => secIo.disconnect();
   }, [setCurrentSection]);
 
-  // Respect prefers-reduced-motion on decorative background video
+  // Start the film when it becomes visible. Preserve an explicit pause.
   useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      vid.pause();
-      setIsVideoPlaying(false);
-    }
+    const video = videoRef.current;
+    if (!video) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    const sync = () => {
+      if (!visible || document.hidden) {
+        video.pause();
+        return;
+      }
+      if (!manualPause.current && !reduce.matches && video.paused) {
+        video.play().catch(() => setIsVideoPlaying(false));
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+      sync();
+    }, {threshold: [0, .25]});
+    observer.observe(video);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      video.pause();
+    };
   }, []);
 
+  const playStudio = (restart = false) => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (restart) video.currentTime = 0;
+    manualPause.current = false;
+    video.play().catch(() => setIsVideoPlaying(false));
+  };
+
   const toggleShowreel = () => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setIsVideoPlaying(true);
-    } else {
-      vid.pause();
-      setIsVideoPlaying(false);
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) playStudio();
+    else { manualPause.current = true; video.pause(); }
+  };
+
+  const toggleStudioSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setStudioMuted(video.muted);
+    if (!video.muted) {
+      playStudio(!soundStarted.current);
+      soundStarted.current = true;
     }
   };
 
@@ -673,18 +708,19 @@ export function SaliDigiCom({
             >
               <video
                 ref={videoRef}
-                autoPlay
-                muted
+                muted={isStudioMuted}
                 loop
                 playsInline
-                preload="metadata"
-                poster="/assets/sali-digicom-showreel-poster.jpg"
+                preload="none"
+                poster="/films/studio.jpg"
                 className="dc-video-media"
-                aria-hidden="true"
+                aria-label={tr("Film de présentation de SALI DigiCom","SALI DigiCom studio film")}
+                onPlay={() => setIsVideoPlaying(true)}
+                onPause={() => setIsVideoPlaying(false)}
+                onVolumeChange={e => setStudioMuted(e.currentTarget.muted)}
+                src="/films/studio.mp4"
               >
-                <source src="/assets/sali-digicom-showreel.webm" type="video/webm" />
-                <source src="/assets/sali-digicom-showreel.mp4" type="video/mp4" />
-                <source src="/universe/web-apercu.mp4" type="video/mp4" />
+                <track kind="subtitles" src="/films/studio.en.vtt" label="English" srcLang="en" default={en}/>
               </video>
               <div className="dc-video-scrim" />
 
@@ -722,6 +758,18 @@ export function SaliDigiCom({
               </button>
             </div>
 
+            <div className="studio-audio">
+              <button type="button" onClick={toggleShowreel} className="studio-mobile-play" aria-label={isVideoPlaying ? tr("Pause","Pause") : tr("Lecture","Play")}>
+                {isVideoPlaying ? <Pause size={17}/> : <Play size={17}/>}
+              </button>
+              <button type="button" onClick={toggleStudioSound}>
+                {isStudioMuted ? <VolumeX size={18}/> : <Volume2 size={18}/>}
+                {isStudioMuted ? tr("Activer le son","Sound on") : tr("Couper le son","Mute")}
+              </button>
+              <button type="button" onClick={() => playStudio(true)}>
+                <RotateCcw size={16}/>{tr("Revoir","Replay")}
+              </button>
+            </div>
             {/* Légende épurée sous la vidéo (zéro obstruction sur le showreel) */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-6 px-2">
               <div>

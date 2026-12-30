@@ -8,8 +8,8 @@ import {subscribeMotion} from './MotionPrimitives';
 import {projectsFor} from '../data/portfolioProjects';
 import {ProjectTunnel} from './ProjectTunnel';
 
-const films:Record<string,string>={web:'web','ia-solutions':'ia','social-media':'content',popcard:'popcard'};
-const covers:Record<string,string>={web:'/universe/web.webp','ia-solutions':'/studio/dashboard.jpg','social-media':'/universe/content.webp',popcard:'/studio/digicom-verso.jpg'};
+const films:Record<string,string>={branding:'identite',web:'web','ia-solutions':'ia','social-media':'content',popcard:'popcard'};
+const covers:Record<string,string>={branding:'/films/identite.jpg',web:'/universe/web.webp','ia-solutions':'/studio/dashboard.jpg','social-media':'/universe/content.webp',popcard:'/studio/digicom-verso.jpg'};
 export function Film({slug,title}:{slug:string;title:string}){
  const ref=useRef<HTMLDialogElement>(null);
  const [show,toggle]=useState(false);
@@ -58,7 +58,7 @@ export function ServiceScene({slug,title,lead,children}:{slug:string;title:strin
      <button className="dc-pill-btn" onClick={()=>document.getElementById('demande')?.scrollIntoView({behavior:'instant'})}>{tr('Parler de mon projet','Discuss my project')} <ArrowUpRight size={18}/></button>}
     </div>
     <div className="scene-art">
-      {children|| (slug==='branding'?<div className="brand-fan">{['cap-sheet-1','gueliz-sheet-0','guide'].map(n=><img key={n} src={'/studio/'+n+'.jpg'} alt=""/>)}</div>:<><div className="orbit"><Earth/><div className="orbit-track"><i/></div></div><Film slug={slug} title={title}/></>)}
+      {children|| (slug==='branding'?<><div className="brand-fan">{['cap-sheet-1','gueliz-sheet-0','guide'].map(n=><img key={n} src={'/studio/'+n+'.jpg'} alt=""/>)}</div><Film slug={slug} title={title}/></>:<><div className="orbit"><Earth/><div className="orbit-track"><i/></div></div><Film slug={slug} title={title}/></>)}
     </div>
   </section>
  </>

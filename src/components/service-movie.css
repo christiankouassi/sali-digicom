@@ -29,3 +29,28 @@
   .cinema:has(.service-movie) header {padding:4px 10px}
   .cinema:has(.service-movie) footer {display:none}
 }
+.scene-branding .brand-fan {transform:translateY(-3%) scale(.91)}
+.scene.scene-branding .film-link {
+  width:auto;aspect-ratio:auto;bottom:0;right:50%;translate:50% 0;
+  background:#12253df5;border-radius:40px;white-space:nowrap;
+}
+.scene.scene-branding .film-link:hover {translate:50% -4px}
+.scene-branding .film-link span {position:relative;background:none;padding:10px 20px}
+.scene-branding .film-link img {display:none}
+#atelier .dc-video-media {object-fit:contain;transform:none}
+#atelier .dc-video-media::cue {font-family:Montserrat,sans-serif;background:#101c30e8;color:white}
+.studio-audio {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.studio-audio button {
+  display:inline-flex;cursor:pointer;align-items:center;gap:9px;min-height:44px;justify-content:center;
+  padding:0 17px;border:1px solid #ffffff50;border-radius:30px;font-size:14px;font-weight:500;
+  color:#fff;transition:border-color .3s,background .3s;
+}
+.studio-audio button:hover {border-color:#77e1c2;background:#77e1c212}
+.studio-audio svg {color:#77e1c2}
+@media(min-width:768px){.studio-audio button.studio-mobile-play {display:none}}
+@media(max-width:767px){
+  #atelier .dc-video-diamond-btn {display:none}
+  .studio-audio {gap:7px}
+  .studio-audio button {padding:0 11px;font-size:13px;gap:6px}
+  .studio-audio button.studio-mobile-play {width:44px}
+}
