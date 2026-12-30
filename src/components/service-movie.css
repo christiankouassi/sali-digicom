@@ -1,0 +1,31 @@
+.cinema:has(.service-movie) {
+  width: min(94vw, 1152px, calc((96dvh - 152px) * 16 / 9));
+  max-width: 94vw;
+  max-height: 96dvh;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.18);
+}
+.cinema video.service-movie {
+  display: block;
+  aspect-ratio: 16/9;
+  max-height: none;
+  color-scheme: dark;
+  background: #1C2C46;
+}
+.cinema .service-movie::cue {
+  font: 500 80% Montserrat, sans-serif;
+  background-color: rgba(19,31,51,.9);
+  color: #fff;
+}
+.cinema:has(.service-movie) header {gap: 12px}
+.cinema:has(.service-movie) header button {min-height: 40px; min-width: 40px; justify-content:center}
+@media (max-width:600px) {
+  .cinema:has(.service-movie) :is(header,footer){padding: 10px 12px}
+  .cinema:has(.service-movie) footer span {display:none}
+  .cinema:has(.service-movie) footer button {margin-inline:auto;min-height:40px}
+}
+@media (orientation:landscape) and (max-height:530px) {
+  .cinema:has(.service-movie) {width:min(94vw, calc((95dvh - 54px) * 16 / 9))}
+  .cinema:has(.service-movie) header {padding:4px 10px}
+  .cinema:has(.service-movie) footer {display:none}
+}

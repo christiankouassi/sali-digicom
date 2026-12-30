@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowUpRight,Play,X,ArrowLeft} from 'lucide-react';
-import {tr,switchLanguage} from '../locale';
+import {tr,en,switchLanguage} from '../locale';
 import {useRouter} from '../utils/router';
 import {Earth} from './Earth';
 import Logo from './Logo';
@@ -20,12 +20,14 @@ export function Film({slug,title}:{slug:string;title:string}){
   return ()=>{document.body.style.overflow=last};
  },[show]);
  return <>
-  <button className="film-link" onClick={()=>toggle(true)} aria-label={tr('Lire l’aperçu vidéo','Play video preview')+' · '+title}>
+  <button className="film-link" onClick={()=>toggle(true)} aria-label={tr('Voir le film','Watch film')+' · '+title}>
     <img src={covers[slug]} alt=""/><span><Play size={15} fill="currentColor"/>{tr('Voir la vidéo','Play video')}</span>
   </button>
   <dialog ref={ref} className="cinema" onClose={()=>toggle(false)} onClick={e=>{if(e.target===ref.current)ref.current?.close()}}>
     {show&&<div><header><strong>{title}</strong><button aria-label={tr('Fermer','Close')} onClick={()=>ref.current?.close()}><X/></button></header>
-     <video controls autoPlay muted playsInline src={'/universe/'+films[slug]+'-apercu.mp4'}/>
+     <video className="service-movie" controls autoPlay playsInline preload="metadata" src={'/films/'+films[slug]+'.mp4'} aria-label={title}>
+         <track kind="subtitles" label="English" srcLang="en" src={'/films/'+films[slug]+'.en.vtt'} default={en}/>
+        </video>
     </div>}
   </dialog>
  </>
