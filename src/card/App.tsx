@@ -26,7 +26,7 @@ const money = (v: number) =>
 const title = (c: any) =>
   [c.data.firstName, c.data.lastName].join(" ").trim() ||
   c.data.company ||
-  "PopCard sans titre";
+  "Pop Card sans titre";
 const logo = (c: any) => (c.logo_id ? "/api/files/" + c.logo_id : undefined);
 const date = (s: string) => new Date(s).toLocaleDateString("fr-FR");
 function Field({ label, ...props }: any) {
@@ -98,7 +98,7 @@ export default function App() {
     return (
       <div className="document">
         <Link href="/mon-espace">← SALI DigiCom</Link>
-        <h1>Conditions PopCard</h1>
+        <h1>Conditions Pop Card</h1>
         <p>
           Votre aperçu est privé. La commande implique votre confirmation des
           coordonnées et des droits d’utilisation sur les logos, textes et
@@ -113,7 +113,7 @@ export default function App() {
         </p>
         <h2>Confidentialité</h2>
         <p>
-          Les coordonnées saisies dans une PopCard publiée sont accessibles aux
+          Les coordonnées saisies dans une Pop Card publiée sont accessibles aux
           visiteurs de son lien. Les justificatifs de paiement restent privés.
           Contact : contact@sali-digicom.com.
         </p>
@@ -127,10 +127,10 @@ export default function App() {
   }
   const links = [
     ["/mon-espace", "dashboard", "Mes prestations"],
-    ["/app/cards", "cards", "Mes PopCards"],
+    ["/app/cards", "cards", "Mes Pop Cards"],
     ["/app/orders", "orders", "Mes commandes"],
-    ["/app/profile", "user", "Profil et facturation"],
-    ["/app/account", "settings", "Mon compte"], // taste-skill-ignore
+    ["/mon-espace/profil", "user", "Profil et facturation"],
+    ["/mon-espace/securite", "settings", "Sécurité"], // taste-skill-ignore
     ["/app/help", "help", "Aide"],
   ];
   return (
@@ -185,7 +185,7 @@ export default function App() {
         className={"sidebar " + (menu ? "open" : "")}
       >
         <Link className="brand" href="/">
-          <img src="/logo-digicom-white-icon.png" alt="SALI DigiCom" />
+          <img src="/logo-digicom-white-icon.png" alt="" />
           <span>
             SALI DigiCom
           </span>
@@ -264,7 +264,7 @@ export default function App() {
             </b>
           </span>
           <Link className="button primary small" href="/app/cards/new">
-            + Créer une PopCard
+            + Créer une Pop Card
           </Link>
         </header>
         <div className="content">
@@ -442,7 +442,7 @@ function Dashboard({ user }: any) {
             className="button primary"
             href={draft ? "/app/cards/" + draft.id : "/app/cards/new"}
           >
-            {draft ? "Reprendre mon brouillon" : "Créer ma première PopCard"}{" "}
+            {draft ? "Reprendre mon brouillon" : "Créer ma première Pop Card"}{" "}
             <Icon kind="arrow" />
           </Link>
         </div>
@@ -467,7 +467,7 @@ function Dashboard({ user }: any) {
       </section>
       <div className="stats" aria-busy={!loaded}>
         {[
-          ["Mes PopCards", cards.length],
+          ["Mes Pop Cards", cards.length],
           [
             "Mini-sites publiés",
             cards.filter((c) => c.status === "live").length,
@@ -487,7 +487,7 @@ function Dashboard({ user }: any) {
       {cards.length ? (
         <>
           <div className="section-heading">
-            <h2>Mes dernières PopCards</h2>
+            <h2>Mes dernières Pop Cards</h2>
             <Link href="/app/cards">Tout voir ↗</Link>
           </div>
           <div className="cardgrid">
@@ -500,7 +500,7 @@ function Dashboard({ user }: any) {
         loaded && (
           <>
             <div className="section-heading">
-              <h2>Votre première PopCard, en trois étapes.</h2>
+              <h2>Votre première Pop Card, en trois étapes.</h2>
             </div>
             <div className="dashboard-start">
               {[
@@ -617,7 +617,7 @@ function Cards({ userId }: { userId: string }) {
   }, []);
   return (
     <>
-      <Heading eyebrow="VOTRE COLLECTION" title="Mes PopCards.">
+      <Heading eyebrow="VOTRE COLLECTION" title="Mes Pop Cards.">
         Une carte pour chaque identité professionnelle.
       </Heading>
       <Message text={error} />
@@ -627,7 +627,7 @@ function Cards({ userId }: { userId: string }) {
           <CardTile key={c.id} card={c} />
         ))}
         <Link className="create-tile" href="/app/cards/new">
-          <b>+</b>Créer une nouvelle PopCard
+          <b>+</b>Créer une nouvelle Pop Card
         </Link>
       </div>
     </>
@@ -787,7 +787,7 @@ function Editor({ id, userId }: any) {
   useEffect(() => {
     if (!ready || !focusField) return;
     const frame = requestAnimationFrame(() => {
-      const target = Array.from(
+      const target = Array.from<HTMLElement>(
         stepPanel.current?.querySelectorAll<HTMLElement>("[data-card-field]") ||
           [],
       ).find((el) => el.dataset.cardField === focusField);
@@ -872,8 +872,8 @@ function Editor({ id, userId }: any) {
   return (
     <>
       <Heading
-        eyebrow="LE GÉNÉRATEUR POPCARD"
-        title={locked ? "Actualisez votre mini-site." : "Créons votre PopCard."}
+        eyebrow="POP CARD"
+        title={locked ? "Actualisez votre mini-site." : "Créons votre Pop Card."}
       >
         Personnalisez votre carte et retrouvez votre brouillon à tout moment.
         {saveStatus && (
@@ -889,11 +889,11 @@ function Editor({ id, userId }: any) {
               className={step === i ? "active" : ""}
               onClick={() => goStep(i)}
               aria-current={step === i ? "step" : undefined}
-              aria-label={i + 1 + " " + t}
+              aria-label={t}
               disabled={assetBusy}
               key={t}
             >
-              <b>{i + 1}</b>
+
               <span>{t}</span>
             </button>
           ),
@@ -902,9 +902,7 @@ function Editor({ id, userId }: any) {
       <div className={"editorgrid editor-creation step-" + step}>
         <section className="panel editor-form" ref={stepPanel} tabIndex={-1}>
           <div className="editor-fields">
-            <span className="eyebrow">
-              {/* taste-skill-ignore */}ÉTAPE 0{step + 1}
-            </span>
+
             {showIssues && issues.some((issue) => issue.step === step) && (
               <div className="validation-summary" role="alert">
                 <strong>Quelques informations restent à compléter.</strong>
@@ -1497,14 +1495,14 @@ function Checkout({ id, user, config }: any) {
         className="button outline checkout-back"
         href={"/app/cards/" + id + "?step=3"}
       >
-        ← Revenir à ma PopCard
+        ← Revenir à ma Pop Card
       </Link>
       <Message text={error} />
-      {!ready && <p role="status">Vérification de votre PopCard…</p>}
+      {!ready && <p role="status">Vérification de votre Pop Card…</p>}
       {pendingOrder && (
         <div className="notice">
           <p>
-            Une commande est déjà en cours pour cette PopCard. Retrouvez son
+            Une commande est déjà en cours pour cette Pop Card. Retrouvez son
             montant et son suivi dans votre espace.
           </p>
           <Link
@@ -1517,7 +1515,7 @@ function Checkout({ id, user, config }: any) {
       )}
       {!!blocking.length && (
         <div className="validation-summary" role="alert">
-          <strong>Complétez votre PopCard avant de commander.</strong>
+          <strong>Complétez votre Pop Card avant de commander.</strong>
           <ul>
             {blocking.map((issue: any) => (
               <li key={issue.field}>
@@ -1691,7 +1689,7 @@ function Checkout({ id, user, config }: any) {
             Votre mini-site devient public à l’expédition.
           </p>
           <Link className="textlink" href={"/app/cards/" + id + "?step=3"}>
-            Modifier ma PopCard →
+            Modifier ma Pop Card →
           </Link>
         </aside>
       </div>
@@ -1785,7 +1783,7 @@ function OrderDetail({ id, config }: any) {
                 Client : {o.billing.name} · ICE {o.billing.ice}
               </p>
               <p>
-                {o.quantity} PopCard(s) · Total {money(o.amount)} · Payée le{" "}
+                {o.quantity} Pop Card(s) · Total {money(o.amount)} · Payée le{" "}
                 {date(o.paid_at)}
               </p>
             </div>
@@ -1993,23 +1991,23 @@ function Help() {
       <div className="helpgrid">
         {[
           [
-            "1. Préparer ma carte",
+            "Préparer ma carte",
             "Choisissez un modèle et personnalisez votre identité et vos coordonnées. Vos saisies sont enregistrées automatiquement et votre brouillon peut être repris à tout moment.",
           ],
           [
-            "2. Vérifier mes aperçus",
+            "Vérifier mes aperçus",
             "Les onglets Recto, Verso et Mini-site montrent le résultat. Le filigrane indique que la page est encore privée.",
           ],
           [
-            "3. Commander et payer",
+            "Commander et payer",
             "Vérifiez votre e-mail, confirmez la livraison et la facturation. Effectuez le virement avec la référence de commande et déposez le reçu.",
           ],
           [
-            "4. Suivre la production",
+            "Suivre la production",
             "SALI vérifie la réception du virement et vos informations avant de lancer la production. Le mini-site devient public à l’expédition ; le suivi apparaît dans votre commande.",
           ],
           [
-            "5. Modifier après publication",
+            "Modifier après publication",
             "Les coordonnées du mini-site restent modifiables. Le logo, les couleurs et le modèle imprimés sont verrouillés.",
           ],
           [
@@ -2025,7 +2023,7 @@ function Help() {
             "Enregistrez votre brouillon puis cliquez sur Envoyer mon aperçu par email. Le lien privé expire dans sept jours. Son destinataire peut consulter le recto, le verso et le mini-site avec filigrane.",
           ],
           [
-            "6. Contacter SALI",
+            "Contacter SALI",
             "Besoin d’aide ? Écrivez à contact@sali-digicom.com en indiquant votre référence de commande.",
           ],
         ].map(([t, p]) => (
@@ -2084,7 +2082,7 @@ function Admin() {
     <>
       <Heading
         eyebrow="SALI DIGICOM · ADMINISTRATION"
-        title="Le cockpit PopCard."
+        title="Gestion des Pop Cards."
       >
         Vérifiez les paiements, pilotez la production et accompagnez les
         clients.
@@ -2092,7 +2090,7 @@ function Admin() {
       <div className="previewtabs">
         {[
           ["orders", "Commandes"],
-          ["cards", "PopCards"],
+          ["cards", "Pop Cards"],
           ["users", "Clients"],
           ["mail", "Journal des emails"],
         ].map(([v, l]) => (
@@ -2382,7 +2380,7 @@ function SharedPreview() {
   }, []);
   return (
     <main className="document">
-      <h1>Votre aperçu PopCard</h1>
+      <h1>Votre aperçu Pop Card</h1>
       <p>
         Aperçu privé avec filigrane. Ce lien ne rend pas le mini-site public.
       </p>

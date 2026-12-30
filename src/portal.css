@@ -71,3 +71,9 @@
 }
 @media(prefers-reduced-motion:reduce){.portal-gate,.portal-dashboard{animation:none}}
 .dc-menu-list .dc-menu-item:is(:hover,:focus-visible){transform:translate3d(0,0,0);color:#85e6c7}
+#atelier{scroll-margin-top:clamp(88px,12svh,140px)}
+@media(max-height:560px){#atelier{scroll-margin-top:68px}}
+.portal .portal-settings{max-width:660px;margin:5svh auto}
+.portal-settings label{display:block}
+.portal-dashboard .portal-links{align-items:center}
+.portal-dashboard .portal-links a{font-weight:500}

@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 "use client";
 import { useEffect, useState } from "react";
 import { extractPixelColors, palettes, logoAdvice } from "./colors.mjs";

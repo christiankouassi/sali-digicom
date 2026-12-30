@@ -165,7 +165,7 @@ function Dashboard({user}:{user:any}){
  <nav className="portal-links">
  {user.is_admin&&<a href={team?root:root+'?equipe=1'}>{team?t('Mes prestations','My services'):t('Suivi équipe','Team view')} ↗</a>}
  {team?<a href="/app/admin">{t('Gérer les commandes Pop Card','Manage Pop Card orders')} ↗</a>:<>
- <a href="/app/profile">{t('Profil et facturation','Profile and billing')}</a><a href="/app/account">{t('Sécurité','Security')}</a></>}
+ <a href="/mon-espace/profil">{t('Profil et facturation','Profile and billing')}</a><a href="/mon-espace/securite">{t('Sécurité','Security')}</a></>}
  </nav>
  {!user.verified_at&&<div className="verify">{message||t('Vérifiez votre adresse e-mail pour confirmer votre compte.','Verify your email to confirm your account.')} <button onClick={async()=>{try{const r=await api('auth/resend',{});setMessage(r.status==='sent'?t('Lien envoyé.','Link sent.'):t('Contactez l’équipe pour vérifier votre adresse.','Contact the team to verify your email.'))}catch(e:any){setMessage(e.message)}}}>{t('Renvoyer le lien','Resend link')}</button></div>}
  {!data&&!error&&<p role="status">{t('Chargement…','Loading…')}</p>}
@@ -182,6 +182,38 @@ function Dashboard({user}:{user:any}){
  </>}
  </div>
 }
+function Settings({user}:{user:any}){
+ const profile=urlPath.endsWith('/profil');
+ const [busy,set]=useState(false),[error,fail]=useState(''),[success,done]=useState('');
+ const me=user.profile||{};
+ const password=t('Mot de passe actuel','Current password');
+ const fields=profile?[
+ ['name',t('Nom complet','Full name'),user.name,'text'],
+ ['email',t('Adresse e-mail','Email address'),user.email,'email'],
+ ['current_password',t('Mot de passe actuel pour changer d’adresse e-mail','Current password to change email address'),'','password'],
+ ['billing_name',t('Nom de facturation','Billing name'),me.billing_name,'text'],
+ ['ice',t('ICE de l’entreprise','Business ID (ICE)'),me.ice,'text'],
+ ['address',t('Adresse de facturation','Billing address'),me.address,'text']]:
+ [['current_password',password,'','password'],['password',t('Nouveau mot de passe (10 caractères, lettres et chiffres)','New password (10 characters, letters and numbers)'),'','password'],['confirmation',t('Confirmez le nouveau mot de passe','Confirm new password'),'','password']];
+ return <div className="pf-wrap"><form className="portal-form portal-settings" onSubmit={async e=>{
+  e.preventDefault();if(busy)return;set(true);fail('');done('');
+  const form=e.currentTarget;
+  try{
+   const data=Object.fromEntries(new FormData(form));
+   await api(profile?'profile':'password',data);
+   if(!profile)form.reset();
+   else (form.elements.namedItem('current_password') as HTMLInputElement).value='';
+   done(profile?t('Profil enregistré.','Profile saved.'):t('Mot de passe modifié. Les autres sessions ont été fermées.','Password changed. Other sessions were signed out.'));
+  }catch(e:any){fail(e.message)}finally{set(false)}
+ }}>
+ <a className="portal-back" href={root}><ArrowLeft size={18}/>{t('Mes prestations','My services')}</a>
+ <h2>{profile?t('Profil et facturation','Profile and billing'):t('Sécurité','Security')}</h2>
+ {fields.map(([name,label,value,type])=><label key={name}>{label}<input type={type} name={name} defaultValue={value||''} required={!profile||name==='name'||name==='email'} maxLength={name==='ice'?15:undefined} autoComplete={name==='current_password'?'current-password':type==='password'?'new-password':undefined}/></label>)}
+ {error&&<p role="alert">{error}</p>}{success&&<p role="status">{success}</p>}
+ <button className="dc-pill-btn" disabled={busy}>{t('Enregistrer','Save')}<Check size={15}/></button>
+ </form></div>
+}
+
 export function ClientSpace(){
  const [user,set]=useState<any>(undefined),[error,fail]=useState('');
  const special=['/verification','/reinitialisation','/mot-de-passe-oublie'].includes(urlPath);
@@ -193,6 +225,6 @@ export function ClientSpace(){
  },[]);
  return <main className="pf-page portal"><Header user={user}/>
  {urlPath==='/mon-espace/conditions'?<section className="pf-wrap portal-dashboard"><h1>{t('Votre espace','Your account')}</h1><p>{t('Vos coordonnées et vos échanges sont utilisés par SALI DigiCom pour traiter vos demandes et suivre vos prestations. Gardez vos identifiants confidentiels. La création du compte et les demandes de prestation ne déclenchent aucun paiement.','SALI DigiCom uses your details and messages to manage your projects. Keep your credentials private. Creating an account or requesting a service does not trigger payment.')}</p><p>{t('Pour consulter, corriger ou supprimer vos informations, écrivez à ','To access, correct or delete your information, contact ')}<a href="mailto:contact@sali-digicom.com">contact@sali-digicom.com</a>.</p></section>:
- user===undefined?<p role="status" className="pf-wrap">{t('Ouverture de votre espace…','Opening your account…')}</p>:user?<Dashboard user={user}/>:<>{error&&<p className="pf-wrap" role="alert">{error}</p>}<Auth/></>}
+ user===undefined?<p role="status" className="pf-wrap">{t('Ouverture de votre espace…','Opening your account…')}</p>:user?(['/mon-espace/profil','/mon-espace/securite'].includes(urlPath)?<Settings user={user}/>:<Dashboard user={user}/>):<>{error&&<p className="pf-wrap" role="alert">{error}</p>}<Auth/></>}
  </main>
 }

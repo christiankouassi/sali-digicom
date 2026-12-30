@@ -10,3 +10,14 @@
 .workspace .main{background:#edf3f9}
 .workspace .pagehead h1{color:#1c2c46}
 @media(max-width:800px){.workspace .topbar{padding-inline:14px}.workspace .topbar .mobile-menu{background:transparent}}
+html,body{scrollbar-width:none}
+body::-webkit-scrollbar,html::-webkit-scrollbar{display:none}
+.workspace .wizardbar,.workspace .previewtabs{background:#d8e3ef;border-color:#c8d9eb}
+.workspace .wizardbar button{color:#334962;justify-content:center}
+.workspace .wizardbar button.active{background:#1c2c46;color:white;border-radius:24px}
+.workspace .wizardbar button>span{font-size:13px;text-align:center}
+.workspace .previewpanel{background:#dfebf5;border-color:#c7d9e9}
+.workspace .verification-banner{background:#d7f2eb;color:#12463c}
+.workspace .verification-banner button{color:#105445}
+.workspace .sidebar nav svg{color:#8fe4cb}
+@media(forced-colors:active){html,body{scrollbar-width:auto}}
