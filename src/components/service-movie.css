@@ -1,56 +1,58 @@
-.cinema:has(.service-movie) {
+.cinema:has(.sali-player) {
   width: min(94vw, 1152px, calc((96dvh - 152px) * 16 / 9));
   max-width: 94vw;
   max-height: 96dvh;
   padding: 0;
-  border: 1px solid rgba(255,255,255,.18);
+  border: 0;
 }
-.cinema video.service-movie {
+.cinema .sali-player video {
   display: block;
   aspect-ratio: 16/9;
   max-height: none;
   color-scheme: dark;
   background: #1C2C46;
 }
-.cinema .service-movie::cue {
+.cinema .sali-player::cue {
   font: 500 80% Montserrat, sans-serif;
   background-color: rgba(19,31,51,.9);
   color: #fff;
 }
-.cinema:has(.service-movie) header {gap: 12px}
-.cinema:has(.service-movie) header button {min-height: 40px; min-width: 40px; justify-content:center}
+.cinema:has(.sali-player) header {gap: 12px}
+.cinema:has(.sali-player) header button {min-height: 40px; min-width: 40px; justify-content:center}
 @media (max-width:600px) {
-  .cinema:has(.service-movie) :is(header,footer){padding: 10px 12px}
-  .cinema:has(.service-movie) footer span {display:none}
-  .cinema:has(.service-movie) footer button {margin-inline:auto;min-height:40px}
+  .cinema:has(.sali-player) :is(header,footer){padding: 10px 12px}
+  .cinema:has(.sali-player) footer span {display:none}
+  .cinema:has(.sali-player) footer button {margin-inline:auto;min-height:40px}
 }
 @media (orientation:landscape) and (max-height:530px) {
-  .cinema:has(.service-movie) {width:min(94vw, calc((95dvh - 54px) * 16 / 9))}
-  .cinema:has(.service-movie) header {padding:4px 10px}
-  .cinema:has(.service-movie) footer {display:none}
+  .cinema:has(.sali-player) {width:min(94vw, calc((95dvh - 54px) * 16 / 9))}
+  .cinema:has(.sali-player) header {padding:4px 10px}
+  .cinema:has(.sali-player) footer {display:none}
 }
-.scene-branding .brand-fan {transform:translateY(-3%) scale(.91)}
-.scene.scene-branding .film-link {
-  width:auto;aspect-ratio:auto;bottom:0;right:50%;translate:50% 0;
-  background:#12253df5;border-radius:40px;white-space:nowrap;
+.sali-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:clamp(13px,2vw,35px);isolation:isolate;overflow:hidden;background:#142339}
+.sali-player video,.cinema .sali-player video{display:block;width:100%;height:100%;max-height:none;object-fit:contain;outline:none;border:0}
+.sali-player video::cue{font-family:Montserrat,sans-serif;background:#101c30e8;color:white}
+.cinema .sali-player{border-radius:0}
+.sali-controls{display:flex;gap:clamp(5px,.65vw,12px);position:absolute;bottom:clamp(7px,1.5vw,28px);left:clamp(7px,1.5vw,28px)}
+.sali-controls button,.cinema .sali-controls button{cursor:pointer;display:grid;place-content:center;border-radius:50%;width:clamp(40px,3.45vw,62px);aspect-ratio:1;background:#0b1d32b8;backdrop-filter:blur(10px);border:1px solid #ffffffb0;color:white;transition:background .25s,color .25s}
+.sali-controls button svg{width:clamp(17px,1.42vw,25px);height:auto;stroke-width:1.8}
+.sali-controls button:is(:hover,:focus-visible){color:#77e1c2;background:#142439}
+.agency-credit{font-weight:500;text-align:center;letter-spacing:-.02em;color:#d1deec;font-size:clamp(13px,1.1vw,19px);margin:1.3em auto 0;text-wrap:balance}
+.service-page .scene.pf-wrap{display:block;text-align:center;min-height:0;padding-block:clamp(30px,5svh,90px) clamp(30px,5svh,68px)}
+.service-page .scene .scene-copy{transform:none;opacity:1}
+.service-page .scene .scene-copy h1{font-size:clamp(40px,min(6.4vw,9.2svh),112px);line-height:1.07;max-width:24ch;margin:auto}
+.service-page .scene .scene-copy p{max-width:63ch;margin:clamp(17px,2.8svh,35px) auto;text-wrap:balance;line-height:1.48}
+.service-page .scene .scene-copy .dc-pill-btn{margin:auto;display:inline-flex;justify-content:center}
+.film-wide{margin-bottom:clamp(46px,6vw,126px)}
+.dc-intro-sticky .orbit button.sat{aspect-ratio:1.39;display:flex;flex-direction:column;border:0;box-shadow:0 14px 44px #05132a44;transition:box-shadow .3s;background:#10233b;overflow:hidden}
+.dc-intro-sticky .orbit button.sat:is(:hover,:focus-visible){translate:none;box-shadow:0 10px 40px #0a172c88}
+.dc-intro-sticky .orbit button.sat img{display:block;padding:0;background:none;width:100%;aspect-ratio:16/9;height:auto;object-fit:contain;flex:none}
+.dc-intro-sticky .orbit button.sat span{background:transparent;display:flex;align-items:center;justify-content:center;gap:.48em;white-space:nowrap;padding:0;position:static;flex:1;line-height:1.1;font-size:clamp(9px,min(.82vw,1.32vh),17px)}
+.dc-intro-sticky .orbit button.sat i{display:grid;place-items:center;position:static;translate:none;width:1.3em;height:1.3em;background:none;border-color:#87e8ce;color:#87e8ce}
+.dc-intro-sticky .orbit button.sat svg{height:.65em;width:.65em}
+@media(max-width:900px){
+ .service-page .scene .scene-copy h1{font-size:clamp(31px,9.2vw,67px)}
+ .dc-intro-sticky .orbit button.sat{aspect-ratio:1.28}
+ .dc-intro-sticky .orbit button.sat span{font-size:clamp(8px,2.06vw,13px)}
 }
-.scene.scene-branding .film-link:hover {translate:50% -4px}
-.scene-branding .film-link span {position:relative;background:none;padding:10px 20px}
-.scene-branding .film-link img {display:none}
-#atelier .dc-video-media {object-fit:contain;transform:none}
-#atelier .dc-video-media::cue {font-family:Montserrat,sans-serif;background:#101c30e8;color:white}
-.studio-audio {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-.studio-audio button {
-  display:inline-flex;cursor:pointer;align-items:center;gap:9px;min-height:44px;justify-content:center;
-  padding:0 17px;border:1px solid #ffffff50;border-radius:30px;font-size:14px;font-weight:500;
-  color:#fff;transition:border-color .3s,background .3s;
-}
-.studio-audio button:hover {border-color:#77e1c2;background:#77e1c212}
-.studio-audio svg {color:#77e1c2}
-@media(min-width:768px){.studio-audio button.studio-mobile-play {display:none}}
-@media(max-width:767px){
-  #atelier .dc-video-diamond-btn {display:none}
-  .studio-audio {gap:7px}
-  .studio-audio button {padding:0 11px;font-size:13px;gap:6px}
-  .studio-audio button.studio-mobile-play {width:44px}
-}
+@media(max-height:500px) and (orientation:landscape){.dc-intro-sticky .orbit button.sat span{font-size:clamp(7px,2vh,11px)}}

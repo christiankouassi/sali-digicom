@@ -1,0 +1,12 @@
+.workspace .sidebar,.workspace .sidebar-bottom{background:#131f33}
+.workspace .sidebar .brand img{width:42px;height:42px;object-fit:contain}
+.workspace .sidebar .brand>span{font-size:19px;color:white;letter-spacing:-.65px}
+.workspace .sidebar nav a.active,.workspace .sidebar nav a:hover{color:#77e1c2;background:#253b59}
+.workspace .topbar{background:#1c2c46;color:white;border:0}
+.workspace .topbar :is(.topbar-location,.topbar-location b,.mobile-menu){color:white}
+.workspace .button,.workspace .button.primary{border-radius:32px}
+.workspace .button.primary{background:#1c2c46;color:#fff}
+.workspace .topbar .button.primary{background:#77e1c2;color:#132238}
+.workspace .main{background:#edf3f9}
+.workspace .pagehead h1{color:#1c2c46}
+@media(max-width:800px){.workspace .topbar{padding-inline:14px}.workspace .topbar .mobile-menu{background:transparent}}

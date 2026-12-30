@@ -1,10 +1,10 @@
 import React,{useState,useEffect} from 'react';
 import {tr} from '../locale';
-import {Film,ServiceScene,Steps,Work} from '../components/ServiceScene';
+import {ServiceScene,Steps,Work} from '../components/ServiceScene';
 import {ServiceBrief} from '../components/ServiceBrief';
 import {ArrowUpRight,RotateCw,Plus} from 'lucide-react';
 
-const signup='https://sali-popcard.netlify.app/inscription';
+const signup='/mon-espace?service=popcard';
 const process=[
  [tr('Présentez votre carte','Hand over your card'),tr('Votre interlocuteur scanne le QR code imprimé au verso avec l’appareil photo de son téléphone.','Your contact scans the code on the back using their phone camera.')],
  [tr('Partagez votre mini-site','Share your mini-site'),tr('Une page à vos couleurs s’ouvre dans son navigateur. Appel, WhatsApp, site et réseaux sociaux sont accessibles sans application.','Your page opens in a browser with your colours, phone, WhatsApp, website and social profiles. No app needed.')],
@@ -28,7 +28,7 @@ function Explorer(){
      <div className="model-tabs">{models.map((m,i)=><button key={m} aria-pressed={i===model} onClick={()=>{pick(i);flip(false)}}>{m}</button>)}</div>
      <p>{[tr('Le logo occupe tout le recto.','Your logo takes the front.'),tr('Votre nom et votre fonction accompagnent le logo.','Your name and role sit alongside your logo.'),tr('Un recto clair donne la priorité à votre nom.','A light front puts your name first.')][model]}</p>
      <div className="tints">{palettes.map((c,i)=><button key={c} aria-label={[tr('Marine','Navy'),tr('Vert','Green'),tr('Prune','Plum')][i]} style={{backgroundColor:c}} aria-pressed={i===color} onClick={()=>{tint(i);flip(false)}}/>)}</div>
-     <a href={signup} className="project-link">{tr('Personnaliser ma carte','Personalise my card')}<ArrowUpRight/></a>
+     <a href={signup+'&modele='+model+'&couleur='+color} className="project-link">{tr('Personnaliser ma carte','Personalise my card')}<ArrowUpRight/></a>
     </div>
     <div className="demo">
      <button type="button" className={'flip-card'+(reverse?' turned':'')} onClick={()=>flip(!reverse)} aria-label={tr('Retourner la carte','Flip card')} aria-pressed={reverse} style={{'--tint':palettes[color]} as React.CSSProperties}>
@@ -43,10 +43,7 @@ function Explorer(){
 export function PopCardServicePage(){
  useEffect(()=>{document.title=tr('Pop Card · Carte de visite digitale','Pop Card · Digital business card')+' | SALI DigiCom'},[]);
  return <main className="pf-page offer service-page pop-page">
-   <ServiceScene slug="popcard" title={tr('Votre carte en un scan','Your card in a scan')} lead={tr('Une carte PVC personnalisée, reliée à votre mini-site. Un scan suffit pour ouvrir vos liens et enregistrer vos coordonnées.','A personalised PVC card linked to your mini-site. One scan opens your links and saves your contact details.')}>
-    <div className="pair"><img src="/studio/digicom-recto.jpg" alt={tr('Aperçu du recto','Front mockup')}/><img src="/studio/digicom-verso.jpg" alt={tr('Verso avec QR code à scanner','Back with scannable QR code')}/></div>
-    <Film slug="popcard" title="Pop Card"/>
-   </ServiceScene>
+   <ServiceScene slug="popcard" title={tr('Votre carte en un scan','Your card in a scan')} lead={tr('Une carte PVC personnalisée, reliée à votre mini-site. Un scan suffit pour ouvrir vos liens et enregistrer vos coordonnées.','A personalised PVC card linked to your mini-site. One scan opens your links and saves your contact details.')}/>
    <Steps title={tr('Du premier échange au prochain contact','From a first meeting to the next')} items={process} pics={['/studio/rencontre.webp','/studio/profile-digicom.jpg','/studio/digicom-verso.jpg']}/>
    <Explorer/>
    <Work slug="popcard"/>

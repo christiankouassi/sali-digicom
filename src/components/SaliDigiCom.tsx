@@ -1,3 +1,4 @@
+import {Player} from './Player';
 import {submitBrief} from '../utils/submitBrief';
 import {Universe} from './Universe';
 import {tr, en, staticPreview} from '../locale';
@@ -17,7 +18,7 @@ import { FEATURED, PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfoli
 import { ProjectCaseStudy } from './ProjectCaseStudy';
 import { ProjectsGalleryModal } from './ProjectsGalleryModal';
 import { useRouter } from '../utils/router';
-import { ArrowUpRight, Volume2, VolumeX, Play, Pause, RotateCcw } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export interface SaliDigiComProps {
   isActive: boolean;
@@ -101,16 +102,6 @@ export function SaliDigiCom({
   // Statement parallax CTA ref (chunk-198.js)
   const statementSecRef = useRef<HTMLElement | null>(null);
   const [statementCtaY, setStatementCtaY] = useState(0);
-
-  // Showreel video & cursor-chasing diamond refs (chunk-174.js + module 2959)
-  const videoStageRef = useRef<HTMLDivElement | null>(null);
-  const videoFollowerRef = useRef<HTMLButtonElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const videoInView = useInViewOnce(0.08);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [isStudioMuted, setStudioMuted] = useState(true);
-  const manualPause = useRef(false);
-  const soundStarted = useRef(false);
 
   // Sticky kinetic sentence refs (chunk-239.js)
   const sentenceRef = useRef<HTMLElement | null>(null);
@@ -258,28 +249,11 @@ export function SaliDigiCom({
   // Master 60/120fps choreography subscriber (Hero Split, Video Follower, Sentence Scrub, 3D Z-Tunnel, SKF Parallax, City Preview)
   useEffect(() => {
     const orbit=introRef.current?.querySelector<HTMLElement>('.orbit');
-    const videoFollower = {
-      inside: false,
-      lerpX: 0,
-      lerpY: 0,
-      rot: 0,
-    };
-
     const cityFollower = {
       lerpX: 0,
       lerpY: 0,
       opacity: 0,
     };
-
-    const stageEl = videoStageRef.current;
-    const onVideoEnter = () => {
-      videoFollower.inside = true;
-    };
-    const onVideoLeave = () => {
-      videoFollower.inside = false;
-    };
-    stageEl?.addEventListener('mouseenter', onVideoEnter);
-    stageEl?.addEventListener('mouseleave', onVideoLeave);
 
     let lastDash = -1;
     let lastHeroCtaBucket = -1;
@@ -348,10 +322,6 @@ export function SaliDigiCom({
         }
       }
 
-      // 3. SHOWREEL PLAY/PAUSE DIAMOND BUTTON: Anchored cleanly in bottom-right corner (desktop/tablet only, hidden on mobile)
-      // Styling and hover states are handled purely via CSS to ensure zero obstruction over the video center.
-
-
       // 4. STICKY KINETIC SENTENCE LINE-BY-LINE IN -> HOLD -> OUT (chunk-239.js)
       if (sentenceRef.current) {
         const sr = sentenceRef.current.getBoundingClientRect();
@@ -403,8 +373,6 @@ export function SaliDigiCom({
 
     return () => {
       unsub();
-      stageEl?.removeEventListener('mouseenter', onVideoEnter);
-      stageEl?.removeEventListener('mouseleave', onVideoLeave);
     };
   }, []);
 
@@ -442,60 +410,6 @@ export function SaliDigiCom({
     });
     return () => secIo.disconnect();
   }, [setCurrentSection]);
-
-  // Start the film when it becomes visible. Preserve an explicit pause.
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false;
-    const sync = () => {
-      if (!visible || document.hidden) {
-        video.pause();
-        return;
-      }
-      if (!manualPause.current && !reduce.matches && video.paused) {
-        video.play().catch(() => setIsVideoPlaying(false));
-      }
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .25;
-      sync();
-    }, {threshold: [0, .25]});
-    observer.observe(video);
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-      video.pause();
-    };
-  }, []);
-
-  const playStudio = (restart = false) => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (restart) video.currentTime = 0;
-    manualPause.current = false;
-    video.play().catch(() => setIsVideoPlaying(false));
-  };
-
-  const toggleShowreel = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) playStudio();
-    else { manualPause.current = true; video.pause(); }
-  };
-
-  const toggleStudioSound = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setStudioMuted(video.muted);
-    if (!video.muted) {
-      playStudio(!soundStarted.current);
-      soundStarted.current = true;
-    }
-  };
 
   const scrollToContactDirect = () => {
     const go = () => {
@@ -696,106 +610,15 @@ export function SaliDigiCom({
       </section>
 
       {/* =====================================================================
-          SEQUENCE 3 — PANORAMIC SHOWCASE STAGE & CURSOR-CHASING DIAMOND (b-video)
-         ===================================================================== */}
-      <section id="atelier" className="bg-[#1C2C46] pb-16 md:pb-28">
+          Film de l’agence */}
+      <section id="atelier" className="pb-16 md:pb-28">
         <div className="dc-container-inset">
-          <div ref={videoInView.ref}>
-            <div
-              ref={videoStageRef}
-              onClick={toggleShowreel}
-              className={`dc-video-stage ${videoInView.inView ? 'is-inview' : ''}`}
-            >
-              <video
-                ref={videoRef}
-                muted={isStudioMuted}
-                loop
-                playsInline
-                preload="none"
-                poster="/films/studio.jpg"
-                className="dc-video-media"
-                aria-label={tr("Film de présentation de SALI DigiCom","SALI DigiCom studio film")}
-                onPlay={() => setIsVideoPlaying(true)}
-                onPause={() => setIsVideoPlaying(false)}
-                onVolumeChange={e => setStudioMuted(e.currentTarget.muted)}
-                src="/films/studio.mp4"
-              >
-                <track kind="subtitles" src="/films/studio.en.vtt" label="English" srcLang="en" default={en}/>
-              </video>
-              <div className="dc-video-scrim" />
-
-              <button
-                ref={videoFollowerRef}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleShowreel();
-                }}
-                aria-label={isVideoPlaying ? tr("Mettre la vidéo en pause","Pause video") : tr("Lancer la vidéo","Play video")}
-                className={`dc-video-diamond-btn hidden md:flex ${isVideoPlaying ? 'is-playing' : ''}`}
-              >
-                <svg
-                  width="74"
-                  height="74"
-                  viewBox="0 0 63 63"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M24.5124 2.84309C28.2917 -0.936244 34.4192 -0.936244 38.1986 2.84309L59.8677 24.5122C63.647 28.2916 63.6471 34.4191 59.8677 38.1984L38.1986 59.8676C34.4192 63.6469 28.2917 63.6469 24.5124 59.8676L2.84322 38.1984C-0.936114 34.4191 -0.936111 28.2916 2.84322 24.5122L24.5124 2.84309Z"
-                    fill="#FFFFFF"
-                  />
-                </svg>
-                <span className="dc-video-diamond-label">
-                  <span className="dc-video-label-mask">
-                    <span className="dc-video-label-track">
-                      <span>Pause</span>
-                      <span>{tr("Lecture","Play")}</span>
-                    </span>
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            <div className="studio-audio">
-              <button type="button" onClick={toggleShowreel} className="studio-mobile-play" aria-label={isVideoPlaying ? tr("Pause","Pause") : tr("Lecture","Play")}>
-                {isVideoPlaying ? <Pause size={17}/> : <Play size={17}/>}
-              </button>
-              <button type="button" onClick={toggleStudioSound}>
-                {isStudioMuted ? <VolumeX size={18}/> : <Volume2 size={18}/>}
-                {isStudioMuted ? tr("Activer le son","Sound on") : tr("Couper le son","Mute")}
-              </button>
-              <button type="button" onClick={() => playStudio(true)}>
-                <RotateCcw size={16}/>{tr("Revoir","Replay")}
-              </button>
-            </div>
-            {/* Légende épurée sous la vidéo (zéro obstruction sur le showreel) */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-6 px-2">
-              <div>
-                <p className="text-base text-white font-bold">
-                  {tr("Studio SALI DigiCom, filiale digitale de SALI Capital Group","SALI DigiCom, the digital studio of SALI Capital Group")}
-                </p>
-                <p className="text-sm text-[#B8C7DA] mt-0.5">
-                  {tr("Direction artistique, ingénierie front-end et stratégie d’acquisition unifiées.","Art direction, web development and customer acquisition.")}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenQuestionnaire('website')}
-                className="dc-pill-btn"
-              >
-                <span className="dc-pill-btn-fill" />
-                <span className="dc-pill-btn-content">
-                  <span>{tr("Demander un devis","Request a quote")}</span>
-                </span>
-              </button>
-            </div>
-          </div>
+          <Player film="studio" title={tr("Film de présentation de SALI DigiCom","SALI DigiCom agency film")}/>
+          <p className="agency-credit">SALI DigiCom, {tr("filiale digitale de SALI Capital Group","a digital subsidiary of SALI Capital Group")}</p>
         </div>
       </section>
 
-      {/* =====================================================================
+      {/*
           SEQUENCE 4 — STICKY KINETIC SENTENCE SCRUBBED OVER 3D PRISM (b-sentence)
          ===================================================================== */}
       <section id="sentence" ref={sentenceRef} className="dc-sentence">

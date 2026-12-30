@@ -20,7 +20,7 @@ export function parseRoute(pathname: string): AppRoute {
   if (cleanPath === '' || cleanPath === '/') {
     return { type: 'home' };
   }
-  if(cleanPath==='/mon-espace') return {type:'client-space'};
+  if(['/mon-espace','/app','/connexion','/inscription','/verification','/mot-de-passe-oublie','/reinitialisation'].includes(cleanPath)||cleanPath.startsWith('/mon-espace/')) return {type:'client-space'};
   if (cleanPath === '/creation-de-site-web') {
     return { type: 'questionnaire-web' };
   }

@@ -1,3 +1,4 @@
+import './index.css';
 import {ClientSpace} from './pages/ClientSpace';
 import { PopCardServicePage } from './pages/PopCardServicePage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -16,6 +17,8 @@ import { QuestionnairePage } from './pages/QuestionnairePage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { Globe, Share2, Sparkles, FolderKanban } from 'lucide-react';
 
+import './studio.css';
+import './portal.css';
 function AppContent() {
   const { route, navigate } = useRouter();
   const [menuIndex, setMenuIndex]=useState(0);
@@ -189,16 +192,16 @@ function AppContent() {
 
   // Home Page View
   const menuInfo = [
-    tr("Sites web, identité de marque, stratégie, automatisation et Pop Card. Découvrez les cinq métiers du studio.","Explore the studio’s five services, from web design and brand identity to automation and Pop Card."),
+    tr("Du premier regard au premier contact, découvrez SALI DigiCom en images.","Meet SALI DigiCom, the digital studio of SALI Capital Group."),
     tr("De la première esquisse au projet livré, explorez les choix de conception derrière nos réalisations.","Explore our selected projects and the design decisions behind them."),
-    tr("Découvrez en images le travail de l’équipe SALI DigiCom, filiale digitale de SALI Capital Group.","Meet SALI DigiCom, the digital studio of SALI Capital Group."),
+    tr("Sites web, identité de marque, stratégie, automatisation et Pop Card. Découvrez les cinq savoir-faire de SALI DigiCom.","Explore the studio’s five services, from web design and brand identity to automation and Pop Card."),
     tr("Un projet en tête ? Présentez votre activité, vos objectifs et vos délais à notre équipe.","Tell us what you do, what you want to achieve and when you need it.")
   ];
   const menuItems = [
-    { label: tr("Expertises","Expertise"), id: 'expertises', idx: 2 },
+    { label: "SALI DigiCom", id: 'atelier', idx: 3 },
     { label: tr("Nos réalisations","Our work"), id: 'poles', idx: 1 },
-    { label: tr("Le studio","Studio"), id: 'atelier', idx: 3 },
-    { label: tr("Nous contacter","Contact"), id: 'contact', idx: 4 },
+    { label: tr("Savoir-faire","Our expertise"), id: 'expertises', idx: 2 },
+    { label: tr("Contactez-nous","Contact us"), id: 'contact', idx: 4 },
   ];
 
   return (
@@ -231,7 +234,7 @@ function AppContent() {
           <button
             id="burger-toggle"
             type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            onClick={() => (setMenuIndex(0),setIsMenuOpen((prev) => !prev))}
             aria-expanded={isMenuOpen}
             aria-label={isMenuOpen ? tr("Fermer le menu","Close menu") : tr("Ouvrir le menu","Open menu")}
             className={`dc-menu-toggler ${isMenuOpen ? 'is-open' : ''} ${
