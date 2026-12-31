@@ -189,7 +189,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{displa
 }
 /* Keep the top edge fixed as the open row changes height. */
 @media (max-width:900px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
- #expertises .dc-pin{align-items:start;padding-top:12svh}
+ #expertises .dc-pin{align-items:start;padding-top:max(88px,12svh)}
  .scene-branding .scene-art{width:min(79vw,49svh)}
 }
 .service-page{overflow-x:clip}
@@ -204,8 +204,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{displa
 }
 
 /* Project tunnel. The fixed header and magnetic button have their own clearance. */
+@media (prefers-reduced-motion:no-preference){
+ #poles.project-tunnel.dc-tunnel-section{padding:0}
+}
 #poles.project-tunnel .dc-tunnel-sticky {perspective:1120px}
-#poles.project-tunnel .dc-tunnel-plate {width:min(71vw,37svh,440px);opacity:0}
+#poles.project-tunnel .dc-tunnel-plate {width:min(42vw,36svh,440px);max-width:none;opacity:0}
 #poles.project-tunnel .dc-tunnel-bottom-cta {
   bottom:max(20px,3svh,env(safe-area-inset-bottom));scale:clamp(.6,calc(100svh / 1040px),.86)
 }
@@ -218,7 +221,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{displa
  #poles.project-tunnel .dc-tunnel-bottom-cta {bottom:18px}
 }
 @media(max-height:650px) and (orientation:portrait) {
- #poles.project-tunnel .dc-tunnel-plate {width:min(69vw,34svh)}
+ #poles.project-tunnel .dc-tunnel-plate {width:min(42vw,34svh)}
 }
 
 /* Tilt the whole composition in one plane, with consistent gutters between prints. */
@@ -238,6 +241,31 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{displa
 .prints.supervision .print-grid{--sheet:86cqw;--edge:68cqw;top:58%}
 .prints.supervision .print-strip:nth-child(2){translate:0 1cqw}
 @media (max-height:500px) and (max-width:499px){
- #poles.project-tunnel .dc-tunnel-plate{width:min(65vw,27svh);top:52%}
+ #poles.project-tunnel .dc-tunnel-plate{width:min(42vw,27svh);top:52%}
  #poles.project-tunnel .dc-tunnel-bottom-cta{bottom:10px;scale:.51}
+}
+
+/* Animate a complete frame so the contents of a spread wipe in together. */
+.dc-service-frame,.dc-service-frame picture{display:block;width:100%;height:100%;min-width:0;min-height:0}
+.dc-service-frame picture+picture{display:none}
+@media(max-width:900px) and (orientation:portrait){
+ #expertises .dc-pin .dc-services-visual{
+   aspect-ratio:16/9;width:min(100%,54svh);height:auto;max-height:none;
+ }
+ #expertises .dc-service-frame{display:flex;align-items:center;justify-content:center}
+ #expertises .dc-service-frame picture{display:block;flex:1}
+ #expertises [data-service=branding] .dc-service-frame{background:white;padding:1.5%}
+ #expertises [data-service=social-media] .dc-service-frame{gap:1%;background:#122037}
+ #expertises [data-service=ia-solutions] .dc-service-frame{background:#0e1013}
+ #expertises [data-service=popcard] .dc-service-frame{background:linear-gradient(135deg,#36528b,#132443);display:grid;grid-template-columns:1fr 1fr .72fr;gap:3%;padding:4%}
+ #expertises [data-service=popcard] picture{height:auto}
+ #expertises [data-service=popcard] img{border-radius:5%/8%}
+ #expertises .dc-pin .dc-services-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:900px) and (orientation:portrait) and (max-height:730px){
+ #expertises .dc-pin .dc-services-visual{width:min(100%,44svh)}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #expertises .dc-pin .dc-service-row{padding:.5svh 0}
+ #expertises .dc-pin .dc-service-desc-inner{font-size:13px}
 }

@@ -14,23 +14,23 @@ export function ProjectTunnel({projects,open,all}:{projects:PortfolioProject[],o
  useLayoutEffect(()=>{
    const root=track.current!;
    const cards=root.querySelectorAll<HTMLButtonElement>('.dc-tunnel-plate');
+   const stage=root.querySelector<HTMLElement>('.dc-tunnel-sticky')!;
    let previous=-1;
    return subscribeMotion(s=>{
      if(s.reducedMotion)return;
      const rect=root.getBoundingClientRect();
      if(rect.top>s.vh || rect.bottom<0)return;
-     const wide=s.vw>=960 || (s.vw>=500 && s.vw>s.vh);
-     const lag=wide?Math.min(s.vh*.28,Math.max(-s.vh*.28,s.rawY-s.smoothY)):0;
-     const progress=unit((-rect.top-lag)/Math.max(1,rect.height-s.vh));
+     const portrait=s.vw<960 && s.vw<=s.vh;
+     const lag=Math.min(s.vh*.28,Math.max(-s.vh*.28,s.rawY-s.smoothY));
+     const progress=unit((-rect.top-lag)/Math.max(1,rect.height-stage.offsetHeight));
      const camera=-150+progress*depth;
      const tilt=Math.max(-3,Math.min(3,s.velocity*.035));
      const fade=(t:number)=>unit(t)**2*(3-2*unit(t));
      cards.forEach((el,i)=>{
        const offset=camera-i*750, side=i%2?1:-1;
-       const z=i===last?Math.min(offset,wide?215:90):offset;
+       const z=i===last?Math.min(offset,215):offset;
        // Release each side before the next artwork enters that side.
-       const alpha=wide?fade((z+945)/340)*fade((555-z)/305)
-                       :fade((z+485)/220)*fade((485-z)/220);
+       const alpha=fade((z+945)/340)*fade((555-z)/305);
        el.style.opacity=alpha.toFixed(3);
        el.tabIndex=alpha>.4?0:-1;
        el.style.pointerEvents=alpha>.4?'auto':'none';
@@ -38,14 +38,15 @@ export function ProjectTunnel({projects,open,all}:{projects:PortfolioProject[],o
        if(!alpha)return;
        // Limit the projected size, compensating for perspective in screen space.
        const t=unit((z+945)/1500);
-       const split=fade((Math.abs(z)-160)/105);
-       const scale=wide ? .5+.72*t : 1.1-.51*split;
+       const scale=.5+.72*t;
        const distance=1120*(1-1/scale);
-       const x=wide?side*s.vw*(.169+.111*t)-s.normX*7:side*s.vw*(.243*split);
-       const y=wide?s.vh*(.077-.048*t)+s.normY*4:-s.vh*(.043+.045*side*split);
+       // Same depth, timing and alternating lanes at every width. Stagger
+       // the lanes vertically to use the extra height of a portrait screen.
+       const x=side*s.vw*(portrait ? .178+.054*t : .169+.111*t)-(portrait?0:s.normX*7);
+       const y=s.vh*((portrait ? .025 : .077)-.048*t)+(portrait ? side*s.vh*.075 : s.normY*4);
        el.style.transform='translate3d(calc(-50% + '+(x/scale).toFixed(2)+'px),calc(-50% + '+(y/scale).toFixed(2)+'px),'+distance.toFixed(2)+'px) rotateX('+tilt.toFixed(2)+'deg) rotateY('+(-3*side)+'deg)';
      });
-     const next=camera>last*750+(wide?425:375)?last+1:(wide?hover.current:null)??Math.min(last,Math.round(camera/750));
+     const next=camera>last*750+425?last+1:(portrait?null:hover.current)??Math.min(last,Math.round(camera/750));
      if(next!==previous){set(next);previous=next}
    });
  },[depth,last]);
@@ -54,7 +55,7 @@ export function ProjectTunnel({projects,open,all}:{projects:PortfolioProject[],o
  return <section id="poles" className="dc-tunnel-section project-tunnel" ref={track} style={{'--travel':(100+projects.length*88)+'svh'} as React.CSSProperties} aria-label={tr('Nos réalisations','Our work')}>
    <div className="dc-tunnel-sticky">
     <div className="dc-tunnel-stage">
-    {projects.map((p,i)=><button className="dc-tunnel-plate" key={p.slug} aria-label={p.title} onMouseEnter={()=>hover.current=i} onMouseLeave={()=>hover.current=null} onClick={()=>open(p)}>
+    {projects.map((p,i)=><button className="dc-tunnel-plate" key={p.slug} aria-label={p.title} onPointerEnter={event=>{if(event.pointerType==='mouse')hover.current=i}} onMouseLeave={()=>hover.current=null} onClick={()=>open(p)}>
       <div className="dc-tunnel-single-card"><ProjectArt project={p}/></div>
     </button>)}
     </div>

@@ -15,7 +15,7 @@ import { ProjectsGalleryPage } from './pages/ProjectsGalleryPage';
 import { ProjectCaseStudyPage } from './pages/ProjectCaseStudyPage';
 import { QuestionnairePage } from './pages/QuestionnairePage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
-import { Globe, Share2, Sparkles, FolderKanban } from 'lucide-react';
+import { Globe, Share2, Sparkles } from 'lucide-react';
 
 import './studio.css';
 import './portal.css';
@@ -287,17 +287,6 @@ function AppContent() {
               </div>
             ))}
 
-            {/* Direct Link to /projets in menu */}
-            <div className="dc-menu-item-mask pt-2">
-              <button
-                type="button"
-                onClick={handleOpenAllProjects}
-                className="dc-menu-item text-[#1D9878] hover:text-white flex items-center gap-3 text-2xl sm:text-3xl"
-              >
-                <FolderKanban className="w-6 h-6 sm:w-8 sm:h-8" />
-                <span>{tr("Voir toutes nos réalisations","View all projects")}</span>
-              </button>
-            </div>
             <div className="menu-shortcuts">
               <button onClick={()=>handleNavigateWithCurtain('/services/popcard')}>Pop Card ↗</button>
               <a href="/mon-espace">{tr("Mon espace client","Client login")} ↗</a>

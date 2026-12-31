@@ -58,11 +58,11 @@ const CLIENT_LOGOS = [
 ];
 
 const EXPERTISES = [
-  {slug:'web', title:tr("Conception & développement","Design & development"), detail:tr("Du premier croquis à la mise en ligne, nous concevons des sites, des boutiques et des applications adaptés à vos clients.","From the first sketch to launch, we build websites, online stores and apps around the people who use them."), image:'/portfolio/websites/gueliz-mobile.jpg', alt:tr("Accueil du site Gueliz Properties","Gueliz Properties homepage")},
-  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/studio/guide.jpg', alt:tr("Guide d’identité de CAP’ASSUR, logos et espace de protection","CAP’ASSUR brand guide, logos and clear space")},
-  {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/studio/social.jpg', alt:tr("Publication d’Axeon Media","Axeon Media social post")},
-  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/studio/assistant.jpg', alt:tr("Assistant de devis WhatsApp d’Imtiaz Taamine","Imtiaz Taamine WhatsApp quote assistant")},
-  {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/studio/profile-capassur.jpg', alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
+  {slug:'web', title:tr("Conception & développement","Design & development"), detail:tr("Du premier croquis à la mise en ligne, nous concevons des sites, des boutiques et des applications adaptés à vos clients.","From the first sketch to launch, we build websites, online stores and apps around the people who use them."), image:'/portfolio/websites/gueliz-mobile.jpg', landscape:["/portfolio/websites/gueliz-hero-desktop.jpg"], alt:tr("Accueil du site Gueliz Properties","Gueliz Properties homepage")},
+  {slug:'branding', title:tr("Identité de marque","Brand identity"), detail:tr("Nous créons votre logo et définissons les couleurs, les typographies et les règles qui rendent votre marque reconnaissable sur chaque support.","We design a logo, colour palette and type system that make your brand recognisable across every channel."), image:'/studio/guide.jpg', landscape:["/studio/capassur-sheet-0.jpg","/studio/capassur-sheet-1.jpg","/studio/capassur-sheet-2.jpg"], alt:tr("Guide d’identité de CAP’ASSUR, logos et espace de protection","CAP’ASSUR brand guide, logos and clear space")},
+  {slug:'social-media', title:tr("Stratégie & visibilité","Strategy & visibility"), detail:tr("Nous définissons votre ligne éditoriale, produisons vos contenus et suivons vos campagnes pour toucher les bonnes personnes.","We plan your editorial calendar, produce content and track campaigns to reach the right people."), image:'/studio/social.jpg', landscape:["/portfolio/axeon/axeon-post-01.jpg","/portfolio/axeon/axeon-post-02.jpg","/portfolio/axeon/axeon-post-03.jpg"], alt:tr("Publication d’Axeon Media","Axeon Media social post")},
+  {slug:'ia-solutions', title:tr("Intelligence artificielle & automatisation","Artificial intelligence & automation"), detail:tr("Nous relions vos outils pour répondre aux questions fréquentes, qualifier les demandes et assurer le suivi de vos prospects.","We connect your tools to answer common questions, qualify enquiries and follow up with prospects."), image:'/studio/assistant.jpg', landscape:["/studio/dashboard.jpg"], alt:tr("Suivi des devis WhatsApp d’Imtiaz Taamine","Imtiaz Taamine WhatsApp quote tracking")},
+  {slug:'popcard', title:'Pop Card', detail:tr("Un scan suffit pour découvrir votre profil, vous appeler ou enregistrer vos coordonnées. Vous pouvez les mettre à jour sans réimprimer la carte.","One scan lets people view your profile, call you or save your details. Update your information without replacing the card."), image:'/studio/profile-capassur.jpg', landscape:["/studio/capassur-recto.jpg","/studio/capassur-verso.jpg","/studio/profile-capassur.jpg"], alt:tr("Pop Card de CAP’ASSUR","CAP’ASSUR Pop Card")}
 ];
 
 const SENTENCE_LINES = [
@@ -141,7 +141,7 @@ export function SaliDigiCom({
   const trackRef = useRef<HTMLDivElement>(null);
   useServiceSteps(trackRef, EXPERTISES.length);
   const serviceSlideRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const serviceImgRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const serviceImgRefs = useRef<Array<HTMLDivElement | null>>([]);
   const prevExpertiseRef = useRef<number>(0);
   const [activeExpertise, setActiveExpertise] = useState(0);
 
@@ -729,14 +729,16 @@ export function SaliDigiCom({
                   }}
                   className="dc-service-slide" data-service={exp.slug} aria-hidden={idx!==activeExpertise}
                 >
-                  <img
-                    ref={(el) => {
-                      serviceImgRefs.current[idx] = el;
-                    }}
-                    src={exp.image}
-                    alt={exp.alt}
-                    loading="eager"
-                  />
+                  <div className="dc-service-frame" ref={el=>{serviceImgRefs.current[idx]=el}}>
+                    <picture>
+                      <source media="(max-width:900px) and (orientation:portrait)" srcSet={exp.landscape[0]} />
+                      <img src={exp.image} alt={exp.alt} />
+                    </picture>
+                    {exp.landscape.slice(1).map(src=><picture key={src} aria-hidden="true">
+                      <source media="(max-width:900px) and (orientation:portrait)" srcSet={src} />
+                      <img alt="" />
+                    </picture>)}
+                  </div>
                 </div>
               ))}
             </div>
